@@ -1,0 +1,787 @@
+diff -ruN /tmp/orig_repo/README.md alba_tfm-main/README.md
+--- /tmp/orig_repo/README.md	2026-11-27 08:37:42.471106866 +0100
++++ alba_tfm-main/README.md	2026-11-30 13:14:21.345064860 +0100
+@@ -73,6 +73,8 @@
+   08 diagnostic: does scallop follow donors?
+   09 statistical model of noise, AD vs control
+   10 summary figures
++  11 permutation, power, convergence, metric selection, influence and equivalence
++  12 cross-dataset comparison (meta-analysis of step 09 effects)
+ ```
+ 
+ ---
+@@ -82,7 +84,7 @@
+ ```
+ .
+ ├── scripts/
+-│   ├── R/          analysis steps written in R (01-06, 09, 10)
++│   ├── R/          analysis steps written in R (01-06, 09-12)
+ │   ├── python/     noise metrics and the scallop diagnostic (07, 08)
+ │   ├── lib/        helpers shared by the R scripts
+ │   └── pbs/        one cluster job wrapper per step
+@@ -163,6 +165,33 @@
+ - *Output*: `results/10_figures/` (PNG and PDF).
+ - *Packages*: ggplot2, dplyr, tidyr.
+ 
++**`11_noise_inference.R`: permutation tests and power**
++- *Goal*: (A) check the step-09 p-values with a permutation test that shuffles condition labels
++  between donors (per cell type, plus a max-|t| family-wise version); (B) compute the power of
++  the per-cell-type condition contrast and the minimum detectable effect (80 % power) for 5-200
++  donors per group, analytically and by simulation with the variance components of each metric;
++  (C) check that the mixed models converge and that their coefficients are stable across
++  optimisers, including singular fits; (D) group redundant noise metrics by their donor-level
++  correlation and check that the metrics of step 09 cover every group; (E) refit leaving out one
++  donor at a time to find influential donors; (F) equivalence test (TOST): is the condition
++  effect smaller than 0.5 or 1 SD?
++- *Input*: `results/09_noise_models/model_input_donor_celltype.csv` (and `contrasts.csv`);
++  `results/07_noise/` for section D.
++- *Output*: `results/11_noise_inference/`: permutation p-values next to the parametric ones,
++  power tables, MDE by number of donors and for the observed design, variance components,
++  power curves.
++- *Packages*: lme4/lmerTest, dplyr, ggplot2.
++
++**`12_cross_dataset.R`: comparison across datasets**
++- *Goal*: combine the AD-related effects of step 09 across datasets (Lau 2020, NPH) without
++  merging nuclei: inverse-variance fixed-effect and DerSimonian-Laird random-effects
++  meta-analysis per metric and cell type, with heterogeneity (Q, I²) and sign agreement. The
++  sets of contrasts to combine are in `params.yml` (`meta`), one contrast per dataset.
++- *Input*: `results/<dataset>/09_noise_models/contrasts.csv` of each dataset.
++- *Output*: `results/cross_dataset/12_cross_dataset/`: effects per dataset, meta-analysis
++  table, one forest plot per comparison set.
++- *Packages*: dplyr, ggplot2.
++
+ ### `scripts/python/`
+ 
+ **`07_noise_metrics.py`: transcriptional noise metrics**
+@@ -226,7 +255,7 @@
+ 
+ Conda environments (already installed on the cluster): `tni-decontx` (steps 01, 03), `snrnaseq`
+ (02, 04, 05, 06), `tni-python` (07, 08; provides the patched decibel and scallop) and `tni-r`
+-(09, 10).
++(09-12).
+ 
+ ---
+ 
+@@ -242,6 +271,9 @@
+ - **Noise in AD**: no metric differs between AD and control in any cell type after adjusting
+   for age, sex, PMI and sequencing depth (all FDR > 0.7). With 20 donors only large effects
+   (> ~1 SD) can be excluded.
++- **Power** (step 11): with 9 vs 11 donors the minimum detectable effect per cell type at 80 %
++  power is ~1.3 SD; detecting 0.5 SD needs ~64 donors per group. Permutation p-values: pending
++  the run on the cluster.
+ - **Methodological findings**: decibel's distance metrics mostly track sequencing depth
+   (rho ~ -0.9). Decibel's scallop design partly measures donor differences: computed per
+   condition, nuclei cluster by donor and AD vs control compares two runs.
+diff -ruN /tmp/orig_repo/config/params.yml alba_tfm-main/config/params.yml
+--- /tmp/orig_repo/config/params.yml	2026-11-27 08:37:42.471278508 +0100
++++ alba_tfm-main/config/params.yml	2026-11-30 13:12:50.992886012 +0100
+@@ -56,6 +56,28 @@
+     min_nuclei: 50          # decibel-design reference run only
+     min_genes: 100
+ 
++inference:                  # scripts/R/11_noise_inference.R
++  n_cores: 4
++  n_permutations: 2000      # donor-label shuffles (C(20,9) = 167,960 possible in Lau 2020)
++  alpha: 0.05
++  target_power: 0.8         # power that defines the minimum detectable effect
++  effects_sd: [0, 0.25, 0.5, 0.75, 1, 1.5, 2]   # condition effect, within-cell-type SD units
++  donors_per_group: [5, 10, 15, 20, 25, 50, 100, 200]   # analytic curve
++  simulation_donors_per_group: [10, 25, 50]     # mixed-model simulation (slower)
++  n_simulations: 500
++  redundancy_rho: 0.9       # metrics with |rho| >= this between donors are redundant
++  equivalence_sd: [0.5, 1]  # TOST bounds: is the condition effect smaller than this (SD units)?
++
++meta:                       # scripts/R/12_cross_dataset.R (no dataset argument)
++  # One contrast per dataset in each set: contrasts of one dataset share controls.
++  comparisons:
++    late_pathology:         # established AD pathology vs control
++      - {dataset: lau2020, contrast: AD-Ctrl}
++      - {dataset: nph, contrast: AbetaTau-Ctrl}
++    any_amyloid:            # any amyloid pathology vs control (NPH early stage)
++      - {dataset: lau2020, contrast: AD-Ctrl}
++      - {dataset: nph, contrast: Abeta-Ctrl}
++
+ # Dataset-specific settings. load_params(<dataset>) returns them as params$dataset.
+ datasets:
+   lau2020:
+diff -ruN /tmp/orig_repo/docs/pipeline_reference.md alba_tfm-main/docs/pipeline_reference.md
+--- /tmp/orig_repo/docs/pipeline_reference.md	2026-11-27 08:37:42.471367786 +0100
++++ alba_tfm-main/docs/pipeline_reference.md	2026-11-30 13:14:21.344604811 +0100
+@@ -20,7 +20,9 @@
+ 11. [Step 08: scallop donor diagnostic](#step-08-scallop-donor-diagnostic-scriptspython08_scallop_donor_diagnosticpy)
+ 12. [Step 09: statistical model](#step-09-statistical-model-scriptsr09_noise_modelsr)
+ 13. [Step 10: figures](#step-10-figures-scriptsr10_figuresr)
+-14. [Per-nucleus metadata columns](#14-per-nucleus-metadata-columns)
++14. [Step 11: permutation tests and power](#step-11-permutation-tests-and-power-scriptsr11_noise_inferencer)
++15. [Step 12: comparison across datasets](#step-12-comparison-across-datasets-scriptsr12_cross_datasetr)
++16. [Per-nucleus metadata columns](#14-per-nucleus-metadata-columns)
+ 
+ ---
+ 
+@@ -746,6 +748,176 @@
+ 
+ ---
+ 
++## Step 11: permutation tests and power (`scripts/R/11_noise_inference.R`)
++
++Six follow-up checks on the table of step 09.
++
++- **Environment**: `tni-r` (lme4, lmerTest).
++- **Input**: `09_noise_models/model_input_donor_celltype.csv`; `07_noise/noise_per_nucleus.csv`
++  and `pairwise_per_donor_celltype.csv` (section D); `09_noise_models/contrasts.csv` if present, to put parametric and permutation p-values side by side.
++- **Parameters**: block `inference` of `config/params.yml`.
++- **Sources**: Zimmerman et al. 2021 ([doi:10.1038/s41467-021-21038-1](https://doi.org/10.1038/s41467-021-21038-1))
++  and Squair et al. 2021 ([doi:10.1038/s41467-021-25960-2](https://doi.org/10.1038/s41467-021-25960-2)),
++  donor as replicate; Phipson and Smyth 2010 ([doi:10.2202/1544-6115.1585](https://doi.org/10.2202/1544-6115.1585)),
++  permutation p-values; Westfall and Young 1993 (*Resampling-Based Multiple Testing*, Wiley),
++  max-|t| adjustment; Schuirmann 1987 ([doi:10.1007/BF01068419](https://doi.org/10.1007/BF01068419))
++  and Lakens 2017 ([doi:10.1177/1948550617697177](https://doi.org/10.1177/1948550617697177)), TOST;
++  Kuznetsova et al. 2017 ([doi:10.18637/jss.v082.i13](https://doi.org/10.18637/jss.v082.i13)),
++  lmerTest.
++
++### (A) Permutation test
++
++With ~20 donors the Satterthwaite p-values rest on normality of a few donor-level values. The
++permutation test does not: condition labels are shuffled **between donors** (each donor keeps
++its cell types, covariates and depth), the adjusted model of step 09 is refitted and the
++condition t statistic of each cell type is stored. The model uses the nested form
++`cell_type + cell_type:condition`, whose coefficients equal the emmeans contrasts of step 09.
++
++- `p_perm` = (1 + #{|t_perm| >= |t_obs|}) / (1 + n_perm), per cell type, so it is never zero
++  (Phipson and Smyth 2010); `fdr_perm` = BH.
++- `p_perm_fwer` = same with the maximum |t| across cell types of each shuffle
++  (Westfall-Young single step): family-wise error control across cell types.
++- The same shuffles serve all metrics. Shuffles leaving a cell type without one condition are
++  dropped (`n_valid_permutations`).
++- Caveat: a shuffle breaks the real age-condition association, so the null is "no condition
++  effect and no confounding". With VIFs of 1.1-1.4 this has little weight.
++
++### (B) Power
++
++The condition effect inside one cell type is a between-donor comparison. Its variance is
++(sigma²_donor + sigma²_residual) x (1/n1 + 1/n2): the random intercept does not reduce it, so
++power depends on donors per group and the effect in within-cell-type SD units, not on the
++metric.
++
++- **Analytic**: `power.t.test`, two-sample, alpha nominal and Bonferroni over cell types (a
++  conservative bound for BH).
++- **Simulated**: for each metric, donor share of variance (ICC) from the adjusted fit on the
++  real data; data generated with that ICC, an effect in one cell type, and fitted with
++  `y ~ cell_type + cell_type:condition + (1 | donor)` (lmerTest, Satterthwaite). Checks that
++  the mixed model matches the analytic curve.
++- **MDE**: smallest effect with `target_power` (0.8), by donors per group and for the observed
++  design of each metric x cell type x condition vs the reference (harmonic mean of the two
++  group sizes).
++
++### (C) Convergence and stability of the fixed effects
++
++A mixed model is fitted iteratively. If the optimiser stops early (convergence warning) or the
++donor variance is estimated as zero (singular fit), the fixed effects (beta) may be unstable.
++For each metric, `check_convergence()` refits the adjusted model with four lme4 optimisers
++(`bobyqa`, `Nelder_Mead`, `nlminbwrap`, `nloptwrap`; the core of `lme4::allFit`) and records:
++
++- `converged`, `convergence_messages`: lme4 warnings of the default fit;
++- `singular`, `donor_sd`, `residual_sd`: variance components; a singular fit has `donor_sd` ~ 0;
++- `max_beta_spread`: largest range of a condition coefficient across optimisers (should be ~0);
++- `max_diff_vs_ols`: largest difference from the same model fitted by ordinary least squares
++  without the donor term. A singular mixed model reduces to it, so for singular fits the
++  difference should be ~0 and the OLS result is the one to report.
++
++### (D) Metric selection
++
++Step 07 computes about ten noise metrics; step 09 models four. This section makes that choice
++explicit and checkable:
++
++1. One value per donor × cell type for every metric (median over nuclei for the distances,
++   plus scallop, GCL and the pairwise distance) and the median UMIs.
++2. Spearman correlation between donors **inside each cell type** (cell types with at least
++   2 × `de$min_donors_per_group` donors), so that differences between cell types do not inflate
++   it; averaged over cell types with Fisher's z.
++3. Hierarchical clustering (complete linkage) on 1 − |rho|, cut at
++   |rho| ≥ `inference$redundancy_rho` (0.9): metrics in one group carry the same information.
++4. Suggested representative per group: the metric least correlated with UMIs (least driven by
++   sequencing depth). `group_covered_by_step09` says whether one of the step-09 metrics is in
++   the group; a group without one is information the model does not see.
++
++### (E) Influence of each donor (leave one out)
++
++With ~20 donors a single atypical donor (for example one with very low depth) can drive a
++condition effect. The adjusted model is refitted leaving out one donor at a time
++(`condition_effects()`, lmerTest, Satterthwaite). Per metric × contrast × cell type,
++`leave_one_donor_out_summary.csv` gives the effect with all donors, its range across refits,
++the most influential donor and its shift, and how many refits change the sign or the
++significance (p < `alpha`) of the effect.
++
++### (F) Equivalence (TOST)
++
++A non-significant effect is not evidence of no effect. Two one-sided tests (Schuirmann 1987;
++Lakens 2017) check whether the condition effect lies within ± delta within-cell-type SD, for
++each delta in `inference$equivalence_sd` (0.5 and 1 SD):
++
++- p_lower: H0 effect ≤ −delta; p_upper: H0 effect ≥ +delta; `p_tost` = max of both;
++  `equivalent` = `p_tost` < `alpha`;
++- same model, Satterthwaite df and SD units as step 09 (pooled residual SD of
++  `metric ~ cell_type`);
++- `equivalent_above_sd`: smallest bound excluded by the 90 % CI, i.e. the effect size that can
++  be ruled out at alpha = 0.05.
++
++### Outputs
++
++| File | Content |
++|---|---|
++| `11_noise_inference/permutation_tests.csv` | t, parametric and permutation p, FDR, FWER |
++| `11_noise_inference/permutation_vs_parametric.png` | Agreement of both p-values |
++| `11_noise_inference/convergence_check.csv` | Convergence, singularity and stability per metric |
++| `11_noise_inference/convergence_estimates.csv` | Condition coefficients: lmer, spread across optimisers, OLS |
++| `11_noise_inference/metric_correlation_donor.csv` / `.png` | Donor-level correlation of all metrics and UMIs |
++| `11_noise_inference/metric_groups.csv` | Groups of redundant metrics, suggested representative, coverage by step 09 |
++| `11_noise_inference/leave_one_donor_out.csv` / `_summary.csv` / `.png` | Condition effects leaving out each donor; range, most influential donor, sign and significance changes |
++| `11_noise_inference/equivalence_tost.csv` / `.png` | TOST per bound, 90 % CI and smallest effect ruled out |
++| `11_noise_inference/variance_components.csv` | Donor share of variance per metric |
++| `11_noise_inference/power_analytic.csv` | Power by donors per group and effect |
++| `11_noise_inference/power_simulated.csv` | Same, by mixed-model simulation |
++| `11_noise_inference/mde_by_donors.csv` | Minimum detectable effect by donors per group |
++| `11_noise_inference/mde_observed_design.csv` | MDE of the real design |
++| `11_noise_inference/power_curves.png` | Power curves (lines analytic, points simulated) |
++
++---
++
++## Step 12: comparison across datasets (`scripts/R/12_cross_dataset.R`)
++
++Combines the condition effects of step 09 from several datasets. Nuclei are never merged:
++each dataset runs steps 01-09 on its own with the same rules, and only the effects are
++combined. They are in within-cell-type SD units, so they are comparable even if datasets differ
++in region, tissue (post-mortem or biopsy), depth or technology.
++
++- **Environment**: `tni-r` (dplyr, ggplot2).
++- **Usage**: `Rscript 12_cross_dataset.R` (no dataset argument); on the cluster
++  `bash scripts/pbs/submit.sh cross_dataset 12_cross_dataset`.
++- **Input**: `<dataset>/09_noise_models/contrasts.csv` (adjusted model) of each dataset in
++  `params$meta$comparisons`.
++- **Parameters**: block `meta` of `config/params.yml`. Each comparison set lists one contrast
++  per dataset; contrasts of the same dataset share their controls and are not independent.
++  Default sets: `late_pathology` (Lau AD-Ctrl + NPH AbetaTau-Ctrl) and `any_amyloid` (Lau
++  AD-Ctrl + NPH Abeta-Ctrl).
++- **Sources**: DerSimonian and Laird 1986 ([doi:10.1016/0197-2456(86)90046-2](https://doi.org/10.1016/0197-2456(86)90046-2));
++  Higgins and Thompson 2002 ([doi:10.1002/sim.1186](https://doi.org/10.1002/sim.1186));
++  Borenstein et al. 2009 (*Introduction to Meta-Analysis*, Wiley).
++
++### Procedure
++
++1. **Effects per dataset.** Standard error from the step-09 95 % CI in SD units, normal
++   approximation: se = (upper − lower) / (2 × 1.96).
++2. **Meta-analysis** (`meta()`), per set × metric × cell type present in ≥ 2 datasets:
++   - fixed effect: inverse-variance weighted mean;
++   - random effects (DerSimonian-Laird): adds the between-dataset variance tau²; the reference
++     estimate, because datasets differ in region and tissue;
++   - heterogeneity: Cochran's Q, its p-value and I²;
++   - `same_direction`: all datasets agree in sign;
++   - BH-FDR of the random-effects p across cell types within each set and metric.
++3. **Forest plot** per set: each dataset and the pooled estimate.
++
++With two or three datasets tau² is imprecise: the random-effects result is exploratory and the
++per-dataset effects are always reported next to it.
++
++### Outputs
++
++| File | Content |
++|---|---|
++| `cross_dataset/12_cross_dataset/effects_by_dataset.csv` | Effects, CIs and SEs of each dataset |
++| `cross_dataset/12_cross_dataset/meta_analysis.csv` | Fixed and random effects, Q, I², agreement, FDR |
++| `cross_dataset/12_cross_dataset/forest_<set>.png` | Forest plot per comparison set |
++
++---
++
+ ## 14. Per-nucleus metadata columns
+ 
+ Columns of `coldata` / `colData` and their origin.
+diff -ruN /tmp/orig_repo/scripts/R/11_noise_inference.R alba_tfm-main/scripts/R/11_noise_inference.R
+--- /tmp/orig_repo/scripts/R/11_noise_inference.R	2026-11-27 08:37:42.471592564 +0100
++++ alba_tfm-main/scripts/R/11_noise_inference.R	2026-11-30 13:13:32.683848602 +0100
+@@ -1,9 +1,9 @@
+-# Step 11: robustness and power of the AD vs control noise tests of step 09
++# Step 11: permutation tests and power of the noise models of step 09
+ #
+-# Environment: tni-r (R 4.5.3; lme4, lmerTest, dplyr, ggplot2).
++# Environment: tni-r (R 4.5.3; lme4, lmerTest).
+ # Usage: Rscript 11_noise_inference.R <dataset>
+-# Input: results/<dataset>/09_noise_models/model_input_donor_celltype.csv
+-# Author: Alba (new step; extends the plan of her draft, Annex A.3-A.4).
++# Input: results/<dataset>/09_noise_models/ (model table and contrasts).
++# Output: results/<dataset>/11_noise_inference/.
+ #
+ # Step 09 answers "is there a condition effect?" with parametric p-values from
+ # ~20 donors. This step asks two follow-up questions on the same table:
+@@ -12,8 +12,8 @@
+ #     donors? Condition labels are shuffled BETWEEN DONORS (each donor keeps
+ #     all its cell types and covariates, so the donor stays the unit), the
+ #     adjusted model is refitted and the condition t statistic of each cell
+-#     type is recorded. Permutation p = share of shuffles with |t| at least
+-#     as large as observed. A max-|t| version across cell types gives a
++#     type is recorded. Permutation p = (1 + b) / (1 + m), with b the shuffles
++#     with |t| at least as large as observed and m the shuffles (never zero). A max-|t| version across cell types gives a
+ #     family-wise adjusted p (Westfall & Young 1993, single step).
+ #     Caveat: shuffling breaks the age-condition link of the real data, so
+ #     the null is "no condition effect and no confounding"; with VIFs of
+@@ -32,6 +32,52 @@
+ #     They should agree; the simulation checks that the mixed model does not
+ #     buy extra power for a per-cell-type contrast.
+ #     Minimum detectable effect (MDE) = smallest effect with >= 80 % power.
++#
++# (C) CONVERGENCE. A mixed model is fitted by an iterative optimiser; a fit
++#     that stops early, or a donor variance estimated as zero (singular fit),
++#     can give unstable fixed effects (beta). For each metric the adjusted
++#     model is refitted with four lme4 optimisers (as lme4::allFit) and we
++#     record: convergence warnings, singularity, the spread of the condition
++#     coefficients across optimisers (should be ~0) and, for singular fits,
++#     the same coefficients from an ordinary least-squares model without the
++#     donor term (a singular mixed model reduces to it, so they should match).
++#
++# (D) METRIC SELECTION. Step 07 computes ~11 noise metrics and step 09 models
++#     four. This makes the choice explicit: Spearman correlation between
++#     donors of every metric pair, inside each cell type (so cell-type
++#     differences do not inflate it), averaged over cell types with Fisher's z.
++#     Metrics are grouped by hierarchical clustering on 1 - |rho| and cut at
++#     |rho| >= inference$redundancy_rho: metrics of one group carry the same
++#     information, so one per group is enough. The suggested representative is
++#     the one least correlated with sequencing depth (UMIs). The output says
++#     whether the four metrics of step 09 cover every group.
++#
++# (E) INFLUENCE OF EACH DONOR. With ~20 donors one atypical donor (e.g. one
++#     with very low depth) can drive a result. The adjusted model is refitted
++#     leaving out one donor at a time; for each condition effect we report its
++#     range, the most influential donor, and how many refits change its sign
++#     or its significance (p < alpha) relative to the full fit.
++#
++# (F) EQUIVALENCE (TOST). A non-significant effect does not show that there is
++#     no effect. Two one-sided tests check whether the condition effect lies
++#     inside +/- delta within-cell-type SD (inference$equivalence_sd): p_tost
++#     = max of the two one-sided p-values; p_tost < alpha means the effect is
++#     smaller than delta. Same model, Satterthwaite df and SD units as step 09
++#     (pooled residual SD of metric ~ cell_type). The smallest bound that the
++#     90 % CI excludes is also reported.
++#
++# Sources: Zimmerman et al. 2021, Nat Commun 12:738, doi:10.1038/s41467-021-21038-1
++# and Squair et al. 2021, Nat Commun 12:5692, doi:10.1038/s41467-021-25960-2
++# (donor, not nucleus, as the replicate); Phipson and Smyth 2010, Stat Appl Genet
++# Mol Biol 9:39, doi:10.2202/1544-6115.1585 (permutation p-values); Westfall and
++# Young 1993, Resampling-Based Multiple Testing, Wiley (max-|t| adjustment);
++# Bates et al. 2015, J Stat Softw 67(1), doi:10.18637/jss.v067.i01 (lme4);
++# Kuznetsova et al. 2017, J Stat Softw 82(13), doi:10.18637/jss.v082.i13
++# (lmerTest, Satterthwaite); Bates et al. 2015 and lme4 help("convergence") and
++# help("isSingular") for the convergence and singularity checks; Fisher 1921,
++# Metron 1:3 (z transform to average correlations); Schuirmann 1987,
++# J Pharmacokinet Biopharm 15:657, doi:10.1007/BF01068419, and Lakens 2017, Soc
++# Psychol Personal Sci 8:355, doi:10.1177/1948550617697177 (TOST).
+ 
+ suppressPackageStartupMessages({
+   library(dplyr)
+@@ -49,6 +95,7 @@
+ outdir <- step_dir(paths, "11_noise_inference")
+ pars   <- params$inference
+ n_cores <- pars$n_cores
++alpha   <- pars$alpha
+ 
+ conditions <- params$dataset$conditions            # first = reference
+ covariates <- params$dataset$covariates
+@@ -151,11 +198,210 @@
+ }
+ 
+ 
++
++# (C) CONVERGENCE AND STABILITY OF THE FIXED EFFECTS
++
++check_convergence <- function(metric) {
++  d <- metric_data(metric)
++  f <- adjusted_formula(metric)
++  # Default control here (not quiet_ctrl), so that the convergence and
++  # singularity checks of lme4 run and allFit can rebuild the call.
++  fit <- suppressMessages(suppressWarnings(lme4::lmer(f, data = d)))
++  warn <- fit@optinfo$conv$lme4$messages
++  singular <- lme4::isSingular(fit)
++  beta <- lme4::fixef(fit)
++  cond <- grepl(":condition", names(beta))
++
++  # Refit with each optimiser of lme4 (the core of lme4::allFit, written out
++  # so that it runs inside a function); the condition coefficients should agree.
++  optimisers <- c("bobyqa", "Nelder_Mead", "nlminbwrap", "nloptwrap")
++  all_fits <- lapply(setNames(optimisers, optimisers), function(o) tryCatch(
++    suppressMessages(suppressWarnings(
++      lme4::lmer(f, data = d, control = lme4::lmerControl(optimizer = o)))),
++    error = function(e) NULL))
++  ok <- !sapply(all_fits, is.null)
++  betas <- sapply(all_fits[ok], lme4::fixef)[cond, , drop = FALSE]
++  spread <- apply(betas, 1, function(b) diff(range(b)))
++  opt_warn <- sapply(all_fits[ok], function(m) length(m@optinfo$conv$lme4$messages) > 0)
++
++  # Without the donor term (ordinary least squares).
++  ols <- coef(lm(reformulate(attr(terms(lme4::nobars(f)), "term.labels"), metric), data = d))
++
++  estimates <- tibble(metric = metric, term = names(beta)[cond], beta_lmer = unname(beta[cond]),
++                      beta_spread_optimisers = unname(spread),
++                      beta_ols = unname(ols[names(beta)[cond]])) |>
++    mutate(cell_type = sub("^cell_type(.*):condition.*$", "\\1", term),
++           contrast = paste0(sub("^.*:condition", "", term), "-", conditions[1]),
++           .after = metric) |>
++    select(-term)
++
++  summary <- tibble(metric = metric,
++                    converged = length(warn) == 0,
++                    convergence_messages = paste(warn, collapse = "; "),
++                    singular = singular,
++                    donor_sd = attr(lme4::VarCorr(fit)$donor, "stddev"),
++                    residual_sd = sigma(fit),
++                    n_optimisers = sum(ok),
++                    n_optimisers_warning = sum(opt_warn),
++                    max_beta_spread = max(spread),
++                    max_diff_vs_ols = max(abs(estimates$beta_lmer - estimates$beta_ols)))
++  list(summary = summary, estimates = estimates)
++}
++
++conv <- lapply(metrics, check_convergence)
++conv_summary <- bind_rows(lapply(conv, `[[`, "summary"))
++conv_estimates <- bind_rows(lapply(conv, `[[`, "estimates"))
++write_csv(conv_summary, file.path(outdir, "convergence_check.csv"))
++write_csv(conv_estimates, file.path(outdir, "convergence_estimates.csv"))
++print(mutate(conv_summary, across(where(is.numeric), ~ signif(.x, 3))))
++
++
++# (D) METRIC SELECTION: redundancy between all noise metrics
++
++noise_dir <- file.path(paths$results_dir, "07_noise")
++all_metrics <- c("scallop_noise", "gcl", "cor_dist", "euc_dist", "man_dist", "cor_dist_invar",
++                 "euc_dist_invar", "man_dist_invar", "cor_dist_median", "pairwise_euc")
++
++per_group_all <- read_csv(file.path(noise_dir, "noise_per_nucleus.csv"), show_col_types = FALSE) |>
++  group_by(donor, cell_type) |>
++  summarise(across(any_of(all_metrics), median), UMIs = median(sum), .groups = "drop") |>
++  left_join(select(data, donor, cell_type, scallop_noise, gcl), by = c("donor", "cell_type")) |>
++  left_join(read_csv(file.path(noise_dir, "pairwise_per_donor_celltype.csv"), show_col_types = FALSE) |>
++              select(donor, cell_type, pairwise_euc = pairwise_euc_mean),
++            by = c("donor", "cell_type"))
++all_metrics <- intersect(all_metrics, names(per_group_all))
++vars <- c(all_metrics, "UMIs")
++
++# Within each cell type with enough donors, then averaged with Fisher's z.
++by_type <- per_group_all |>
++  group_by(cell_type) |>
++  filter(n() >= 2 * min_donors) |>
++  group_map(~ cor(select(.x, all_of(vars)), method = "spearman", use = "pairwise.complete.obs"))
++z_mean <- Reduce(`+`, lapply(by_type, function(m) atanh(pmin(pmax(m, -0.999), 0.999)))) / length(by_type)
++rho <- tanh(z_mean)
++diag(rho) <- 1
++
++thr <- pars$redundancy_rho
++tree <- hclust(as.dist(1 - abs(rho[all_metrics, all_metrics])), method = "complete")
++groups <- cutree(tree, h = 1 - thr)
++metric_groups <- tibble(metric = all_metrics, group = groups[all_metrics],
++                        rho_with_umis = rho[all_metrics, "UMIs"],
++                        in_step09 = all_metrics %in% metrics) |>
++  group_by(group) |>
++  mutate(suggested = metric == metric[which.min(abs(rho_with_umis))],
++         group_covered_by_step09 = any(in_step09)) |>
++  ungroup() |>
++  arrange(group, abs(rho_with_umis))
++
++write_csv(as_tibble(round(rho, 3), rownames = "metric"), file.path(outdir, "metric_correlation_donor.csv"))
++write_csv(metric_groups, file.path(outdir, "metric_groups.csv"))
++print(mutate(metric_groups, across(where(is.numeric), ~ signif(.x, 3))), n = Inf)
++uncovered <- unique(metric_groups$group[!metric_groups$group_covered_by_step09])
++message(if (length(uncovered) == 0) "Step-09 metrics cover every group of redundant metrics."
++        else paste("Groups without a step-09 metric:", paste(uncovered, collapse = ", ")))
++
++ord <- vars[c(tree$order, length(vars))]
++heat <- as.data.frame(as.table(rho[ord, ord]), responseName = "rho") |>
++  mutate(Var1 = factor(Var1, levels = ord), Var2 = factor(Var2, levels = rev(ord)))
++p <- ggplot(heat, aes(Var1, Var2, fill = rho)) +
++  geom_tile(colour = "white") +
++  geom_text(aes(label = sprintf("%.2f", rho)), size = 2.5) +
++  scale_fill_gradient2(low = "#2a78d6", mid = "#f0efec", high = "#e34948", midpoint = 0,
++                       limits = c(-1, 1), name = "Spearman rho") +
++  labs(x = NULL, y = NULL,
++       caption = sprintf("Between donors, within cell type, averaged (Fisher z). Groups cut at |rho| >= %s.", thr)) +
++  theme_minimal() +
++  theme(axis.text.x = element_text(angle = 45, hjust = 1), panel.grid = element_blank())
++ggsave(file.path(outdir, "metric_correlation_donor.png"), p, width = 8, height = 7, dpi = 150)
++
++
++# (E) INFLUENCE OF EACH DONOR (leave one out) and (F) EQUIVALENCE (TOST)
++
++# Condition effects with Satterthwaite df, in raw and SD units (as step 09).
++condition_effects <- function(metric, d) {
++  fit <- suppressMessages(suppressWarnings(
++    lmerTest::lmer(adjusted_formula(metric), data = d, control = quiet_ctrl)))
++  cf <- coef(summary(fit))
++  cf <- cf[grepl(":condition", rownames(cf)), , drop = FALSE]
++  sd_within <- sigma(lm(as.formula(paste(metric, "~ cell_type")), data = d))
++  tibble(term = rownames(cf), estimate = cf[, "Estimate"], se = cf[, "Std. Error"],
++         df = cf[, "df"], p = cf[, "Pr(>|t|)"], sd_within = sd_within) |>
++    mutate(cell_type = sub("^cell_type(.*):condition.*$", "\\1", term),
++           contrast = paste0(sub("^.*:condition", "", term), "-", conditions[1]),
++           effect_sd = estimate / sd_within) |>
++    select(-term)
++}
++
++loo <- bind_rows(lapply(metrics, function(m) {
++  d <- metric_data(m)
++  full <- condition_effects(m, d) |> select(cell_type, contrast, full_sd = effect_sd, full_p = p)
++  bind_rows(parallel::mclapply(levels(factor(d$donor)), function(out) {
++    dd <- droplevels(filter(d, donor != out))
++    res <- tryCatch(condition_effects(m, dd), error = function(e) NULL)
++    if (is.null(res)) return(NULL)
++    mutate(res, metric = m, left_out = out)
++  }, mc.cores = n_cores)) |>
++    left_join(full, by = c("cell_type", "contrast"))
++}))
++write_csv(loo, file.path(outdir, "leave_one_donor_out.csv"))
++
++loo_summary <- loo |>
++  group_by(metric, contrast, cell_type) |>
++  summarise(full_sd = first(full_sd), full_p = first(full_p),
++            min_sd = min(effect_sd), max_sd = max(effect_sd),
++            most_influential_donor = left_out[which.max(abs(effect_sd - full_sd))],
++            shift_sd = max(abs(effect_sd - full_sd)),
++            sign_changes = sum(sign(effect_sd) != sign(full_sd)),
++            significance_changes = sum((p < alpha) != (full_p < alpha)),
++            n_refits = n(), .groups = "drop")
++write_csv(loo_summary, file.path(outdir, "leave_one_donor_out_summary.csv"))
++print(mutate(loo_summary, across(where(is.numeric), ~ signif(.x, 3))), n = Inf)
++
++p <- ggplot(loo, aes(x = effect_sd, y = cell_type)) +
++  geom_vline(xintercept = 0, linetype = "dashed") +
++  geom_point(alpha = 0.4, size = 1) +
++  geom_point(aes(x = full_sd), colour = "#e34948", size = 2.5, shape = 18) +
++  facet_grid(contrast ~ metric) +
++  labs(x = "Condition effect (within-cell-type SD) leaving out one donor", y = NULL,
++       caption = "Grey: one refit per left-out donor. Red: all donors.") +
++  theme_bw()
++ggsave(file.path(outdir, "leave_one_donor_out.png"), p, width = 10, height = 5, dpi = 150)
++
++# (F) TOST on the full fit, for every equivalence bound in params.
++bounds <- unlist(pars$equivalence_sd)
++tost <- bind_rows(lapply(metrics, function(m) mutate(condition_effects(m, metric_data(m)), metric = m))) |>
++  mutate(lower90_sd = (estimate - qt(1 - alpha, df) * se) / sd_within,
++         upper90_sd = (estimate + qt(1 - alpha, df) * se) / sd_within,
++         # Smallest symmetric bound the 90 % CI excludes: equivalence holds for any delta above it.
++         equivalent_above_sd = pmax(abs(lower90_sd), abs(upper90_sd))) |>
++  crossing(delta_sd = bounds) |>
++  mutate(p_lower = pt((estimate + delta_sd * sd_within) / se, df, lower.tail = FALSE),
++         p_upper = pt((estimate - delta_sd * sd_within) / se, df),
++         p_tost = pmax(p_lower, p_upper),
++         equivalent = p_tost < alpha) |>
++  select(metric, contrast, cell_type, delta_sd, effect_sd, lower90_sd, upper90_sd,
++         equivalent_above_sd, p_tost, equivalent)
++write_csv(tost, file.path(outdir, "equivalence_tost.csv"))
++print(mutate(tost, across(where(is.numeric), ~ signif(.x, 3))), n = Inf)
++
++p <- ggplot(distinct(tost, metric, contrast, cell_type, effect_sd, lower90_sd, upper90_sd),
++            aes(x = effect_sd, y = cell_type)) +
++  annotate("rect", xmin = -min(bounds), xmax = min(bounds), ymin = -Inf, ymax = Inf,
++           fill = "#1baf7a", alpha = 0.12) +
++  geom_vline(xintercept = c(-1, 1) * min(bounds), linetype = "dotted") +
++  geom_vline(xintercept = 0, linetype = "dashed") +
++  geom_pointrange(aes(xmin = lower90_sd, xmax = upper90_sd)) +
++  facet_grid(contrast ~ metric) +
++  labs(x = "Condition effect (within-cell-type SD, 90 % CI)", y = NULL,
++       caption = sprintf("Shaded: equivalence region +/- %s SD. A CI inside it means equivalence (TOST, alpha = %s).",
++                         min(bounds), alpha)) +
++  theme_bw()
++ggsave(file.path(outdir, "equivalence_tost.png"), p, width = 10, height = 5, dpi = 150)
++
+ # (B) POWER
+ 
+ effects   <- unlist(pars$effects_sd)
+ n_grid    <- unlist(pars$donors_per_group)
+-alpha     <- pars$alpha
+ n_types   <- max(sapply(metrics, function(m) nlevels(metric_data(m)$cell_type)))
+ 
+ # Analytic: two-sample t-test per cell type.
+@@ -173,17 +419,21 @@
+                  sig.level = if (lv == "nominal") alpha else alpha / n_types)$delta
+   }, n_per_group, level))
+ 
+-# MDE of the real design: smallest group of donors per cell type in each metric.
++# MDE of the real design: for each metric, cell type and condition vs the
++# reference, from the donors of both groups (harmonic mean of the two sizes,
++# because power.t.test needs equal groups).
+ observed_design <- bind_rows(lapply(metrics, function(m) {
+-  metric_data(m) |> count(cell_type, condition) |>
+-    group_by(cell_type) |> summarise(n_min = min(n), n_max = max(n), .groups = "drop") |>
++  n <- count(metric_data(m), cell_type, condition)
++  ref <- filter(n, condition == conditions[1]) |> select(cell_type, n_ref = n)
++  filter(n, condition != conditions[1]) |>
++    transmute(cell_type, contrast = paste0(condition, "-", conditions[1]), n_cond = n) |>
++    left_join(ref, by = "cell_type") |>
+     mutate(metric = m, .before = 1)
+ })) |>
+   mutate(mde_sd_nominal = mapply(function(a, b) {
+-    # power.t.test needs equal groups; use the harmonic mean of the two sizes.
+     power.t.test(n = 2 / (1 / a + 1 / b), power = pars$target_power, sd = 1,
+                  sig.level = alpha)$delta
+-  }, n_min, n_max))
++  }, n_ref, n_cond))
+ 
+ # Simulated: variance components of each metric from the real data, in SD units.
+ var_components <- bind_rows(lapply(metrics, function(m) {
+@@ -199,8 +449,7 @@
+   vcm <- filter(var_components, metric == !!metric)
+   k <- vcm$n_cell_types
+   donors <- tibble(donor = factor(seq_len(2 * n)),
+-                   condition = factor(rep(conditions[1:2], each = n), levels = conditions[1:2]),
+-                   u = 0)
++                   condition = factor(rep(conditions[1:2], each = n), levels = conditions[1:2]))
+   grid <- expand_grid(donor = donors$donor, cell_type = factor(paste0("t", seq_len(k)))) |>
+     left_join(select(donors, donor, condition), by = "donor")
+   hit <- unlist(parallel::mclapply(seq_len(pars$n_simulations), function(i) {
+diff -ruN /tmp/orig_repo/scripts/R/12_cross_dataset.R alba_tfm-main/scripts/R/12_cross_dataset.R
+--- /tmp/orig_repo/scripts/R/12_cross_dataset.R	1970-01-01 01:00:00.000000000 +0100
++++ alba_tfm-main/scripts/R/12_cross_dataset.R	2026-11-27 10:03:24.478611774 +0100
+@@ -0,0 +1,128 @@
++# Step 12: comparison of the noise effects across datasets (meta-analysis)
++#
++# Environment: tni-r (R 4.5.3; dplyr, ggplot2). No new packages.
++# Usage: Rscript 12_cross_dataset.R
++#        (no dataset argument: it reads the step-09 results of every dataset
++#        listed in params$meta)
++# Input: results/<dataset>/09_noise_models/contrasts.csv of each dataset.
++# Output: results/cross_dataset/12_cross_dataset/.
++#
++# Datasets are never merged at the nucleus level: each one goes through steps
++# 01-09 on its own, with the same rules, and only their RESULTS are combined.
++# The effect of each contrast is in units of the within-cell-type SD of the
++# metric (step 09), so it is comparable across datasets even if their depth,
++# region or technology differ.
++#
++# For each comparison set (params$meta$comparisons), metric and cell type:
++#   fixed effect     inverse-variance weighted mean of the dataset effects
++#   random effects   DerSimonian-Laird: adds the between-dataset variance tau^2,
++#                    the honest choice when datasets differ in region and tissue
++#   heterogeneity    Cochran's Q, its p-value and I^2 (share of the variation
++#                    between datasets not explained by chance)
++#   direction        whether all datasets agree in sign
++# Standard errors come from the step-09 95 % CI in SD units, with a normal
++# approximation: se = (upper - lower) / (2 * 1.96).
++#
++# Each set may hold ONE contrast per dataset: two contrasts of the same dataset
++# (e.g. NPH Abeta-Ctrl and AbetaTau-Ctrl) share their controls and are not
++# independent. With 2-3 datasets tau^2 is imprecise; random-effects results
++# are read as exploratory and the per-dataset effects are always shown.
++#
++# Sources: DerSimonian and Laird 1986, Control Clin Trials 7:177,
++# doi:10.1016/0197-2456(86)90046-2; Higgins and Thompson 2002, Stat Med 21:1539,
++# doi:10.1002/sim.1186 (I^2); Borenstein et al. 2009, Introduction to
++# Meta-Analysis, Wiley.
++
++suppressPackageStartupMessages({
++  library(dplyr)
++  library(tidyr)
++  library(readr)
++  library(ggplot2)
++})
++source("/ngs/mllorens/aruiz/alba_tfm/scripts/lib/paths.R")
++
++cfg    <- yaml::read_yaml(file.path(config_dir, "paths.yml"))
++params <- load_params(names(cfg$datasets)[1])
++pars   <- params$meta
++outdir <- file.path(cfg$results_root, "cross_dataset", "12_cross_dataset")
++dir.create(outdir, recursive = TRUE, showWarnings = FALSE)
++z <- qnorm(0.975)
++
++
++# (1) EFFECTS OF EVERY DATASET, adjusted model of step 09
++
++sets <- bind_rows(lapply(names(pars$comparisons), function(set) {
++  bind_rows(lapply(pars$comparisons[[set]], as_tibble)) |> mutate(set = set, .before = 1)
++}))
++stopifnot(!any(duplicated(sets[c("set", "dataset")])))   # one contrast per dataset and set
++
++effects <- bind_rows(lapply(unique(sets$dataset), function(d) {
++  f <- file.path(cfg$results_root, d, "09_noise_models", "contrasts.csv")
++  if (!file.exists(f)) {
++    warning("No step-09 contrasts for ", d, "; skipped")
++    return(NULL)
++  }
++  read_csv(f, show_col_types = FALSE) |> filter(model == "adjusted") |> mutate(dataset = d)
++})) |>
++  inner_join(sets, by = c("dataset", "contrast"), relationship = "many-to-many") |>   # a contrast can enter several sets
++  mutate(se = (upper_sd - lower_sd) / (2 * z)) |>
++  select(set, metric, cell_type, dataset, contrast, effect_sd, lower_sd, upper_sd, se, p, fdr)
++write_csv(effects, file.path(outdir, "effects_by_dataset.csv"))
++
++
++# (2) META-ANALYSIS per set x metric x cell type
++
++meta <- function(y, se) {
++  w <- 1 / se^2
++  fixed <- sum(w * y) / sum(w)
++  q <- sum(w * (y - fixed)^2)
++  k <- length(y)
++  tau2 <- max(0, (q - (k - 1)) / (sum(w) - sum(w^2) / sum(w)))
++  w_re <- 1 / (se^2 + tau2)
++  random <- sum(w_re * y) / sum(w_re)
++  se_f <- sqrt(1 / sum(w))
++  se_r <- sqrt(1 / sum(w_re))
++  tibble(k = k,
++         fixed_sd = fixed, fixed_lower = fixed - z * se_f, fixed_upper = fixed + z * se_f,
++         fixed_p = 2 * pnorm(-abs(fixed / se_f)),
++         random_sd = random, random_lower = random - z * se_r, random_upper = random + z * se_r,
++         random_p = 2 * pnorm(-abs(random / se_r)),
++         tau2 = tau2, q = q, q_p = pchisq(q, k - 1, lower.tail = FALSE),
++         i2 = if (q > 0) max(0, (q - (k - 1)) / q) else 0,
++         same_direction = length(unique(sign(y))) == 1)
++}
++
++pooled <- effects |>
++  group_by(set, metric, cell_type) |>
++  filter(n() >= 2) |>                                 # cell type present in >= 2 datasets
++  reframe(meta(effect_sd, se)) |>
++  group_by(set, metric) |>
++  mutate(random_fdr = p.adjust(random_p, "BH")) |>
++  ungroup()
++write_csv(pooled, file.path(outdir, "meta_analysis.csv"))
++options(width = 200)
++print(mutate(pooled, across(where(is.numeric), ~ signif(.x, 3))), n = Inf)
++
++
++# (3) FOREST PLOT: datasets and the random-effects estimate, per set
++
++plot_data <- bind_rows(
++  transmute(effects, set, metric, cell_type, source = paste(dataset, contrast),
++            estimate = effect_sd, lower = lower_sd, upper = upper_sd),
++  transmute(pooled, set, metric, cell_type, source = "pooled (random effects)",
++            estimate = random_sd, lower = random_lower, upper = random_upper))
++
++for (s in unique(plot_data$set)) {
++  d <- filter(plot_data, set == s)
++  p <- ggplot(d, aes(x = estimate, y = cell_type, colour = source)) +
++    geom_vline(xintercept = 0, linetype = "dashed") +
++    geom_pointrange(aes(xmin = lower, xmax = upper), position = position_dodge(width = 0.6)) +
++    facet_wrap(~ metric, nrow = 1) +
++    labs(x = "Effect vs control (within-cell-type SD units, 95 % CI)", y = NULL, colour = NULL,
++         title = s) +
++    theme_bw() +
++    theme(legend.position = "bottom")
++  ggsave(file.path(outdir, paste0("forest_", s, ".png")), p, width = 13, height = 5, dpi = 150)
++}
++
++sessionInfo()
+diff -ruN /tmp/orig_repo/scripts/pbs/submit.sh alba_tfm-main/scripts/pbs/submit.sh
+--- /tmp/orig_repo/scripts/pbs/submit.sh	2026-11-27 08:37:42.471658444 +0100
++++ alba_tfm-main/scripts/pbs/submit.sh	2026-11-27 10:03:16.948678937 +0100
+@@ -4,6 +4,7 @@
+ # Usage, from the cluster repo root:
+ #   bash scripts/pbs/submit.sh <dataset> <step> [cores] [mem_GB]
+ #   e.g. bash scripts/pbs/submit.sh nph 01_qc
++#   Step 12 combines datasets: bash scripts/pbs/submit.sh cross_dataset 12_cross_dataset
+ #
+ # PBS cannot pass arguments to a job script, so this writes a small job file
+ # with the dataset filled in (results/<dataset>/jobs/<step>.sh, not versioned)
+@@ -30,6 +31,8 @@
+   08_scallop_donor_diagnostic) env=tni-python;  run=python;  script=scripts/python/$step.py; cores=2; mem=96  ;;
+   09_noise_models)             env=tni-r;       run=Rscript; script=scripts/R/$step.R;      cores=1; mem=16  ;;
+   10_figures)                  env=tni-r;       run=Rscript; script=scripts/R/$step.R;      cores=1; mem=16  ;;
++  11_noise_inference)          env=tni-r;       run=Rscript; script=scripts/R/$step.R;      cores=4; mem=16  ;;
++  12_cross_dataset)            env=tni-r;       run=Rscript; script=scripts/R/$step.R;      cores=1; mem=8   ;;
+   *) echo "Unknown step: $step" >&2; exit 1 ;;
+ esac
+ cores=${3:-$cores}

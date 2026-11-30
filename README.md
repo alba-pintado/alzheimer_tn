@@ -13,7 +13,8 @@ compare it between Alzheimer's disease (AD) and control donors.
 | Dataset | Tissue | Donors | Nuclei (raw → analysed) | Folder |
 |---|---|---|---|---|
 | Grubman et al. 2019, *Nat Neurosci* | Entorhinal cortex | 12 (6 AD, 6 control) | 13,214 (2,171 astrocytes) | `scrapper/grubman_2019` |
-| Lau et al. 2020, *PNAS* | Prefrontal cortex | 21 (12 AD, 9 control) | 179,392 → 137,303 | `scrapper/lau_2020`, `scanpy/lau_2020` |
+| Lau et al. 2020, *PNAS* | Prefrontal cortex | 21 (12 AD, 9 control) | 179,392 → 137,303 (this repo); 127,943, 20 donors (`alba_tfm`) | `scrapper/lau_2020`, `scanpy/lau_2020` |
+| Gazestani et al. 2023, *Cell* | Frontal cortex biopsies (living patients) | 52 (25 control, 19 Aβ+, 8 Aβ+Tau+) | ~958,000 (capped per donor × cell type) | `alba_tfm` (dataset `nph`) |
 
 **Grubman et al. 2019.** Analysis of the astrocytes following the scrapper book.
 Disease and batch are confounded in this design, so it was used to build and
@@ -36,14 +37,43 @@ this order:
 
 See the README in each folder for details.
 
-## Current status (27-10-2026)
+## Relation to the `alba_tfm` repository
 
-- Final object: 137,303 nuclei × 29,447 genes, 21 donors (12 AD, 9 control).
-- Cell type explains 90–97 % of the variance of PC1–PC5; donor ≤ 7 %.
-- Pseudobulk: one gene in astrocytes (PPDPF) and one in microglia (PTPRG) at
-  FDR < 0.05; endothelial cells tend to increase in AD (FDR 0.11).
-- Next: re-run the Python analysis on the final `.h5ad` and run DECIBEL on all
-  cell types (target: end of November 2026).
+From November 2026 the thesis pipeline lives in the supervisors' repository
+`llorenslab322/alba_tfm` (private), a rewritten and extended version of the
+Lau 2020 scripts in this repository (steps 01–10: QC, doublets, ambient RNA,
+Harmony, pseudobulk DE, noise metrics with decibel/scallop/GCL and a mixed
+model of noise). This repository keeps the first version of the analysis
+(`scrapper/`, `scanpy/`) as the record of how the pipeline was built.
+
+My contributions to `alba_tfm` (November 2026), kept in `contribuciones_alba_tfm/` with the same
+folder layout as `alba_tfm`, plus a patch (`alba_pasos_11_12.patch`) that applies them with
+`git apply` from the root of `alba_tfm`:
+
+- **Step 11 `11_noise_inference.R`**: (A) permutation test that shuffles AD /
+  control labels between donors to check the mixed-model p-values; (B) power
+  analysis and minimum detectable effect (analytic and by simulation of the
+  mixed model); (C) convergence, singularity and stability of the fixed
+  effects across four lme4 optimisers.
+- **Step 12 `12_cross_dataset.R`**: random-effects meta-analysis
+  (DerSimonian-Laird, Q, I²) of the AD effects of Lau 2020 and Gazestani 2023
+  per metric and cell type.
+
+## Current status (30-11-2026)
+
+- Pipeline `alba_tfm`: 127,943 nuclei from 20 donors (AD6 excluded at QC).
+- Noise differs between cell types (neurons most stable, oligodendrocytes and
+  microglia least) but not between AD and control after adjusting for age, sex,
+  PMI and depth.
+- Power (step 11): with 9 vs 11 donors the minimum detectable effect per cell
+  type at 80 % power is ~1.3 SD; in Gazestani it drops to ~0.9 SD for Aβ+ vs
+  control (~1.2 SD for Aβ+Tau+, 8 donors).
+- My own Lau object (`scrapper/lau_2020/05_lau_ruido_modelo_mixto.R`, 21 donors): no AD
+  effect on transcriptional noise in any cell type (FDR ≥ 0.8); the 95 % CIs rule out increases
+  above ~0.6 SD; the mixed models converge and are not singular; noise metrics correlate −0.92
+  with sequencing depth.
+- Next: run steps 11–12 on the real step-09 tables, process Gazestani (NPH)
+  with the same pipeline, and write Results and Discussion (early vs late AD).
 
 ## Requirements
 
@@ -90,3 +120,10 @@ Rscript scrapper/lau_2020/01_lau_preprocesado.R > log_preprocesado.txt 2>&1
 - Lun A. *Single-cell RNA-seq analysis with scrapper*. https://bioconductor.org/books/release/scrapbook/
 - Amezquita RA et al. (2020). Orchestrating single-cell analysis with Bioconductor. *Nat Methods* 17:137–145. [doi:10.1038/s41592-019-0654-x](https://doi.org/10.1038/s41592-019-0654-x)
 - Wolf FA, Angerer P, Theis FJ (2018). SCANPY: large-scale single-cell gene expression data analysis. *Genome Biol* 19:15. [doi:10.1186/s13059-017-1382-0](https://doi.org/10.1186/s13059-017-1382-0)
+
+**Statistics**
+
+- Bates D et al. (2015). Fitting linear mixed-effects models using lme4. *J Stat Softw* 67(1):1–48. [doi:10.18637/jss.v067.i01](https://doi.org/10.18637/jss.v067.i01)
+- Zimmerman KD, Espeland MA, Langefeld CD (2021). A practical solution to pseudoreplication bias in single-cell studies. *Nat Commun* 12:738. [doi:10.1038/s41467-021-21038-1](https://doi.org/10.1038/s41467-021-21038-1)
+- Phipson B, Smyth GK (2010). Permutation p-values should never be zero. *Stat Appl Genet Mol Biol* 9:39. [doi:10.2202/1544-6115.1585](https://doi.org/10.2202/1544-6115.1585)
+- DerSimonian R, Laird N (1986). Meta-analysis in clinical trials. *Control Clin Trials* 7:177–188. [doi:10.1016/0197-2456(86)90046-2](https://doi.org/10.1016/0197-2456(86)90046-2)
