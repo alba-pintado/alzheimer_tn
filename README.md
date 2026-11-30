@@ -29,6 +29,9 @@ this order:
    analysis (chapters 3–9 of the scrapper book: HVGs, PCA blocked by donor, MNN,
    UMAP, clustering, markers, pseudobulk AD vs control and differential
    abundance). Nuclei without a cell type are removed. All 21 donors are kept.
+   Then transcriptional noise per donor and cell type and a mixed model of AD vs
+   control, with permutation, power, convergence, donor influence and
+   equivalence checks (`05_lau_ruido_modelo_mixto.R`).
 2. **Export to Python (`scanpy/lau_2020`).** The final R object is written to
    `.h5ad` in two steps to fit in memory. The `.h5ad` is the input for the
    Python analysis and for DECIBEL.
@@ -46,9 +49,8 @@ Harmony, pseudobulk DE, noise metrics with decibel/scallop/GCL and a mixed
 model of noise). This repository keeps the first version of the analysis
 (`scrapper/`, `scanpy/`) as the record of how the pipeline was built.
 
-My contributions to `alba_tfm` (November 2026), kept in `contribuciones_alba_tfm/` with the same
-folder layout as `alba_tfm`, plus a patch (`alba_pasos_11_12.patch`) that applies them with
-`git apply` from the root of `alba_tfm`:
+My contributions to `alba_tfm` (November 2026); the same analyses run on my own Lau object in
+`scrapper/lau_2020/05_lau_ruido_modelo_mixto.R`:
 
 - **Step 11 `11_noise_inference.R`**: (A) permutation test that shuffles AD /
   control labels between donors to check the mixed-model p-values; (B) power
