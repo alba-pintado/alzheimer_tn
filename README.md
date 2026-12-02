@@ -14,7 +14,7 @@ compare it between Alzheimer's disease (AD) and control donors.
 |---|---|---|---|---|
 | Grubman et al. 2019, *Nat Neurosci* | Entorhinal cortex | 12 (6 AD, 6 control) | 13,214 (2,171 astrocytes) | `scrapper/grubman_2019` |
 | Lau et al. 2020, *PNAS* | Prefrontal cortex | 21 (12 AD, 9 control) | 179,392 → 137,303 (this repo); 127,943, 20 donors (`alba_tfm`) | `scrapper/lau_2020`, `scanpy/lau_2020` |
-| Gazestani et al. 2023, *Cell* | Frontal cortex biopsies (living patients) | 52 (25 control, 19 Aβ+, 8 Aβ+Tau+) | ~958,000 (capped per donor × cell type) | `alba_tfm` (dataset `nph`) |
+| Gazestani et al. 2023, *Cell* | Frontal cortex biopsies (living patients) | 52 (25 control, 19 Aβ+, 8 Aβ+Tau+) | ~958,000 (up to 500 per donor × cell type) | `scrapper/gazestani_2023` |
 
 **Grubman et al. 2019.** Analysis of the astrocytes following the scrapper book.
 Disease and batch are confounded in this design, so it was used to build and
@@ -61,7 +61,7 @@ My contributions to `alba_tfm` (November 2026); the same analyses run on my own 
   (DerSimonian-Laird, Q, I²) of the AD effects of Lau 2020 and Gazestani 2023
   per metric and cell type.
 
-## Current status (30-11-2026)
+## Current status (02-12-2026)
 
 - Pipeline `alba_tfm`: 127,943 nuclei from 20 donors (AD6 excluded at QC).
 - Noise differs between cell types (neurons most stable, oligodendrocytes and
@@ -74,6 +74,8 @@ My contributions to `alba_tfm` (November 2026); the same analyses run on my own 
   effect on transcriptional noise in any cell type (FDR ≥ 0.8); the 95 % CIs rule out increases
   above ~0.6 SD; the mixed models converge and are not singular; noise metrics correlate −0.92
   with sequencing depth.
+- Gazestani 2023 (`scrapper/gazestani_2023`): six of seven cell types extracted from the `.qs`
+  objects; excitatory neurons pending (they do not fit in memory). Noise analysis ready.
 - Next: run steps 11–12 on the real step-09 tables, process Gazestani (NPH)
   with the same pipeline, and write Results and Discussion (early vs late AD).
 
