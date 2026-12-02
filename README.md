@@ -11,43 +11,51 @@ compare it between Alzheimer's disease (AD) and control donors.
 ## Workflow
 
 ```mermaid
+%%{init: {"flowchart": {"curve": "basis"}, "themeVariables": {"fontFamily": "Inter, Helvetica, Arial, sans-serif"}}}%%
 flowchart LR
   subgraph D["1 · Data"]
     direction TB
-    D1["<b>Lau et al. 2020</b><br/>post mortem · late AD<br/>21 donors (12 AD / 9 Ctrl)"]
-    D2["<b>Gazestani et al. 2023</b><br/>biopsies · early AD<br/>52 donors (25 / 19 / 8)"]
+    D1("<b>Lau et al. 2020</b><br/>post mortem · late AD<br/>21 donors (12 AD / 9 Ctrl)")
+    D2("<b>Gazestani et al. 2023</b><br/>biopsies · early AD<br/>52 donors (25 / 19 / 8)")
   end
   subgraph P["2 · Preprocessing"]
     direction TB
-    P1["<b>Quality control</b><br/>per-donor MAD thresholds"]
-    P2["<b>Ambient RNA · doublets</b><br/>decontX · scDblFinder"]
-    P3["<b>Normalisation</b><br/>log-counts · 3,000 HVGs"]
-    P4["<b>Integration</b><br/>Harmony · MNN"]
+    P1("<b>Quality control</b><br/>per-donor MAD thresholds")
+    P2("<b>Ambient RNA · doublets</b><br/>decontX · scDblFinder")
+    P3("<b>Normalisation</b><br/>log-counts · 3,000 HVGs")
+    P4("<b>Integration</b><br/>Harmony · MNN")
     P1 --> P2 --> P3 --> P4
   end
   subgraph N["3 · Noise"]
     direction TB
-    N1["<b>Noise metrics</b><br/>cor_dist · euc_dist"]
-    N2["<b>Per-donor summary</b><br/>median of ≤ 500 nuclei"]
-    N3["<b>Replicate unit</b><br/>donor × cell type"]
+    N1("<b>Noise metrics</b><br/>cor_dist · euc_dist")
+    N2("<b>Per-donor summary</b><br/>median of ≤ 500 nuclei")
+    N3("<b>Replicate unit</b><br/>donor × cell type")
     N1 --> N2 --> N3
   end
   subgraph S["4 · Statistics"]
     direction TB
-    S1["<b>Mixed model</b><br/>celltype:condition + UMIs + (1 | donor)"]
-    S2["<b>Robustness</b><br/>permutation · leave-one-donor-out"]
-    S3["<b>Equivalence</b><br/>TOST ± 0.5 / ± 1 SD"]
-    S4["<b>Power</b><br/>minimum detectable effect"]
+    S1("<b>Mixed model</b><br/>celltype:condition + UMIs + (1 | donor)")
+    S2("<b>Robustness</b><br/>permutation · leave-one-donor-out")
+    S3("<b>Equivalence</b><br/>TOST ± 0.5 / ± 1 SD")
+    S4("<b>Power</b><br/>minimum detectable effect")
     S1 --> S2 --> S3 --> S4
   end
   D --> P --> N --> S
 
-  classDef step fill:#ffffff,stroke:#333333,color:#111111;
-  class D1,D2,P1,P2,P3,P4,N1,N2,N3,S1,S2,S3,S4 step;
-  style D fill:#f4f4f4,stroke:#222222
-  style P fill:#f4f4f4,stroke:#222222
-  style N fill:#f4f4f4,stroke:#222222
-  style S fill:#f4f4f4,stroke:#222222
+  classDef data  fill:#e8edf5,stroke:#22385c,stroke-width:2px,color:#22385c;
+  classDef prep  fill:#e6f1f5,stroke:#2e6f8e,stroke-width:2px,color:#1b4a63;
+  classDef noise fill:#e5f4f1,stroke:#2a9d8f,stroke-width:2px,color:#1c6b61;
+  classDef stats fill:#faece4,stroke:#c8693a,stroke-width:2px,color:#8a4524;
+  class D1,D2 data;
+  class P1,P2,P3,P4 prep;
+  class N1,N2,N3 noise;
+  class S1,S2,S3,S4 stats;
+  style D fill:#ffffff,stroke:#22385c,stroke-width:2px,color:#22385c
+  style P fill:#ffffff,stroke:#2e6f8e,stroke-width:2px,color:#2e6f8e
+  style N fill:#ffffff,stroke:#2a9d8f,stroke-width:2px,color:#2a9d8f
+  style S fill:#ffffff,stroke:#c8693a,stroke-width:2px,color:#c8693a
+  linkStyle default stroke:#555555,stroke-width:1.5px
 ```
 
 ## Datasets
