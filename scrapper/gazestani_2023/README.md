@@ -58,6 +58,23 @@ groups. Two effects per cell type (Aβ+ − control and Aβ+Tau+ − control):
 
 Outputs in `results/05_ruido/Gazestani_NPH/`, numbered as in Lau 2020.
 
+**Results (02-12-2026; six cell types without ExN, 52 donors, 309 donor × cell
+type groups; model adjusted for depth only, age and sex are not in the metadata).**
+
+| | Aβ+ vs control | Aβ+Tau+ vs control |
+|---|---|---|
+| Effect on `cor_dist` (SD) | −0.31 to +0.04 | −0.08 to +0.07 |
+| p (FDR), both metrics | ≥ 0.22 (≥ 0.56) | ≥ 0.46 (≥ 0.97) |
+| Minimum detectable effect (80 %) | ~0.88 SD | ~1.2 SD |
+| Equivalence, ±1 SD (TOST) | all effects | all effects |
+
+- No difference in transcriptional noise in any cell type, for either stage.
+  Models converge and are not singular; the permutation test agrees
+  (FWER ≥ 0.70); leaving out one donor never changes significance.
+- `cor_dist` follows depth less than in Lau 2020 (rho = −0.72 vs −0.92).
+- Together with Lau 2020: no increase in noise in early (living biopsies) or
+  advanced (post mortem) AD; effects above ~1 SD are ruled out in both.
+
 ## Running it
 
 ```bash

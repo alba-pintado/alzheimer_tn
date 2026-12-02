@@ -149,6 +149,11 @@ the `alba_tfm` pipeline.
 - No AD effect on noise in any cell type; the permutation test agrees (FWER ≥ 0.63).
   The 95 % CIs rule out increases in `cor_dist` above ~0.6 SD.
 - Minimum detectable effect at 80 % power: 1.3 SD (1.4 SD in endothelial cells).
+- Leaving out one donor at a time never changes the significance of any effect
+  (largest shift 0.23 SD; most influential donors AD6 and NC16).
+- Equivalence (TOST): the AD effect on `cor_dist` is smaller than 1 SD in all seven
+  cell types (p ≤ 0.004) and smaller than 0.5 SD in ExN, Oligo and OPC (p < 0.05);
+  overall, effects above ~0.7 SD are ruled out.
 - Both metrics follow sequencing depth closely, so depth is a covariate, and they
   are nearly redundant with each other (rho = 0.90). NC16 and AD6, the two donors
   with the lowest depth, show high noise in most cell types.
