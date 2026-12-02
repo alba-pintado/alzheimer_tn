@@ -8,13 +8,55 @@ The aim is to measure transcriptional noise (cell-to-cell variability in gene
 expression within a cell type) in single-nucleus RNA-seq of the human brain and
 compare it between Alzheimer's disease (AD) and control donors.
 
+## Workflow
+
+```mermaid
+flowchart LR
+  subgraph D["1 · Data"]
+    direction TB
+    D1["<b>Lau et al. 2020</b><br/>post mortem · late AD<br/>21 donors (12 AD / 9 Ctrl)"]
+    D2["<b>Gazestani et al. 2023</b><br/>biopsies · early AD<br/>52 donors (25 / 19 / 8)"]
+  end
+  subgraph P["2 · Preprocessing"]
+    direction TB
+    P1["<b>Quality control</b><br/>per-donor MAD thresholds"]
+    P2["<b>Ambient RNA · doublets</b><br/>decontX · scDblFinder"]
+    P3["<b>Normalisation</b><br/>log-counts · 3,000 HVGs"]
+    P4["<b>Integration</b><br/>Harmony · MNN"]
+    P1 --> P2 --> P3 --> P4
+  end
+  subgraph N["3 · Noise"]
+    direction TB
+    N1["<b>Noise metrics</b><br/>cor_dist · euc_dist"]
+    N2["<b>Per-donor summary</b><br/>median of ≤ 500 nuclei"]
+    N3["<b>Replicate unit</b><br/>donor × cell type"]
+    N1 --> N2 --> N3
+  end
+  subgraph S["4 · Statistics"]
+    direction TB
+    S1["<b>Mixed model</b><br/>celltype:condition + UMIs + (1 | donor)"]
+    S2["<b>Robustness</b><br/>permutation · leave-one-donor-out"]
+    S3["<b>Equivalence</b><br/>TOST ± 0.5 / ± 1 SD"]
+    S4["<b>Power</b><br/>minimum detectable effect"]
+    S1 --> S2 --> S3 --> S4
+  end
+  D --> P --> N --> S
+
+  classDef step fill:#ffffff,stroke:#333333,color:#111111;
+  class D1,D2,P1,P2,P3,P4,N1,N2,N3,S1,S2,S3,S4 step;
+  style D fill:#f4f4f4,stroke:#222222
+  style P fill:#f4f4f4,stroke:#222222
+  style N fill:#f4f4f4,stroke:#222222
+  style S fill:#f4f4f4,stroke:#222222
+```
+
 ## Datasets
 
 | Dataset | Tissue | Donors | Nuclei (raw → analysed) | Folder |
 |---|---|---|---|---|
 | Grubman et al. 2019, *Nat Neurosci* | Entorhinal cortex | 12 (6 AD, 6 control) | 13,214 (2,171 astrocytes) | `scrapper/grubman_2019` |
 | Lau et al. 2020, *PNAS* | Prefrontal cortex | 21 (12 AD, 9 control) | 179,392 → 137,303 (this repo); 127,943, 20 donors (`alba_tfm`) | `scrapper/lau_2020`, `scanpy/lau_2020` |
-| Gazestani et al. 2023, *Cell* | Frontal cortex biopsies (living patients) | 52 (25 control, 19 Aβ+, 8 Aβ+Tau+) | ~958,000 (up to 500 per donor × cell type) | `scrapper/gazestani_2023` |
+| Gazestani et al. 2023, *Cell* | Frontal cortex biopsies (living patients) | 52 (25 control, 19 Aβ+, 8 Aβ+Tau+) | ~958,000 (capped per donor × cell type) | `alba_tfm` (dataset `nph`) |
 
 **Grubman et al. 2019.** Analysis of the astrocytes following the scrapper book.
 Disease and batch are confounded in this design, so it was used to build and
@@ -29,9 +71,6 @@ this order:
    analysis (chapters 3–9 of the scrapper book: HVGs, PCA blocked by donor, MNN,
    UMAP, clustering, markers, pseudobulk AD vs control and differential
    abundance). Nuclei without a cell type are removed. All 21 donors are kept.
-   Then transcriptional noise per donor and cell type and a mixed model of AD vs
-   control, with permutation, power, convergence, donor influence and
-   equivalence checks (`05_lau_ruido_modelo_mixto.R`).
 2. **Export to Python (`scanpy/lau_2020`).** The final R object is written to
    `.h5ad` in two steps to fit in memory. The `.h5ad` is the input for the
    Python analysis and for DECIBEL.
@@ -49,8 +88,7 @@ Harmony, pseudobulk DE, noise metrics with decibel/scallop/GCL and a mixed
 model of noise). This repository keeps the first version of the analysis
 (`scrapper/`, `scanpy/`) as the record of how the pipeline was built.
 
-My contributions to `alba_tfm` (November 2026); the same analyses run on my own Lau object in
-`scrapper/lau_2020/05_lau_ruido_modelo_mixto.R`:
+My contributions to `alba_tfm` (proposed as a pull request, November 2026):
 
 - **Step 11 `11_noise_inference.R`**: (A) permutation test that shuffles AD /
   control labels between donors to check the mixed-model p-values; (B) power
@@ -61,7 +99,7 @@ My contributions to `alba_tfm` (November 2026); the same analyses run on my own 
   (DerSimonian-Laird, Q, I²) of the AD effects of Lau 2020 and Gazestani 2023
   per metric and cell type.
 
-## Current status (02-12-2026)
+## Current status (27-11-2026)
 
 - Pipeline `alba_tfm`: 127,943 nuclei from 20 donors (AD6 excluded at QC).
 - Noise differs between cell types (neurons most stable, oligodendrocytes and
@@ -70,12 +108,6 @@ My contributions to `alba_tfm` (November 2026); the same analyses run on my own 
 - Power (step 11): with 9 vs 11 donors the minimum detectable effect per cell
   type at 80 % power is ~1.3 SD; in Gazestani it drops to ~0.9 SD for Aβ+ vs
   control (~1.2 SD for Aβ+Tau+, 8 donors).
-- My own Lau object (`scrapper/lau_2020/05_lau_ruido_modelo_mixto.R`, 21 donors): no AD
-  effect on transcriptional noise in any cell type (FDR ≥ 0.8); the 95 % CIs rule out increases
-  above ~0.6 SD; the mixed models converge and are not singular; noise metrics correlate −0.92
-  with sequencing depth.
-- Gazestani 2023 (`scrapper/gazestani_2023`): six of seven cell types extracted from the `.qs`
-  objects; excitatory neurons pending (they do not fit in memory). Noise analysis ready.
 - Next: run steps 11–12 on the real step-09 tables, process Gazestani (NPH)
   with the same pipeline, and write Results and Discussion (early vs late AD).
 
