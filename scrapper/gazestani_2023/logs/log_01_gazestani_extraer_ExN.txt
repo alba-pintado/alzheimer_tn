@@ -1,0 +1,28 @@
+   tipo   MB
+1 Astro  477
+2  Endo   95
+3   ExN 2317
+4   InN  681
+5    MG  251
+6 Oligo 1864
+7   OPC  207
+
+==== Endo 
+Ya extraido, se salta
+
+==== OPC 
+Ya extraido, se salta
+
+==== MG 
+Ya extraido, se salta
+
+==== Astro 
+Ya extraido, se salta
+
+==== InN 
+Ya extraido, se salta
+
+==== Oligo 
+Ya extraido, se salta
+
+==== ExN 

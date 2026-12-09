@@ -1,0 +1,181 @@
+Cargando paquete requerido: lme4
+
+Adjuntando el paquete: ‘lmerTest’
+
+The following object is masked from ‘package:lme4’:
+
+    lmer
+
+The following object is masked from ‘package:stats’:
+
+    step
+
+            used   (Mb) gc trigger    (Mb)   max used    (Mb)
+Ncells   2504941  133.8    4380495   234.0    2840202   151.7
+Vcells 762713203 5819.1 3080591781 23503.1 2901766602 22138.8
+             used   (Mb) gc trigger    (Mb)   max used    (Mb)
+Ncells    5632860  300.9   10698380   571.4    7652220   408.7
+Vcells 1271368299 9699.8 3080591781 23503.1 2901766602 22138.8
+Astro  Endo   InN    MG Oligo   OPC 
+ 6726  3171 12136  2965  3674  5801 
+Nucleos que se quedan: 108374 de 135458 
+       
+        Ctrl Abeta AbetaTau
+  Astro   24    19        8
+  Endo    25    19        8
+  InN     23    19        8
+  MG      24    19        8
+  Oligo   24    19        8
+  OPC     24    19        8
+      celltype rho_cor_dist rho_euc_dist
+Astro    Astro        0.529         0.62
+Endo      Endo        0.217         0.25
+InN        InN       -0.205         0.12
+MG          MG       -0.066         0.19
+Oligo    Oligo       -0.090         0.16
+OPC        OPC       -0.159         0.14
+    metrica     contraste celltype efecto_de ic_inf_de ic_sup_de     p   fdr
+1  cor_dist    Abeta-Ctrl    Astro  -0.00574    -0.605     0.593 0.985 0.985
+2  cor_dist    Abeta-Ctrl     Endo   0.00504    -0.315     0.326 0.975 0.985
+3  cor_dist    Abeta-Ctrl      InN   0.51450    -0.736     1.765 0.419 0.985
+4  cor_dist    Abeta-Ctrl       MG   0.47507    -0.382     1.332 0.276 0.985
+5  cor_dist    Abeta-Ctrl    Oligo   0.10767    -1.179     1.395 0.869 0.985
+6  cor_dist    Abeta-Ctrl      OPC   0.17430    -0.933     1.281 0.757 0.985
+7  cor_dist AbetaTau-Ctrl    Astro   0.16368    -0.633     0.960 0.686 0.904
+8  cor_dist AbetaTau-Ctrl     Endo   0.21530    -0.212     0.643 0.322 0.904
+9  cor_dist AbetaTau-Ctrl      InN   0.08264    -1.575     1.740 0.922 0.922
+10 cor_dist AbetaTau-Ctrl       MG   0.52316    -0.616     1.663 0.367 0.904
+11 cor_dist AbetaTau-Ctrl    Oligo   0.36060    -1.351     2.072 0.678 0.904
+12 cor_dist AbetaTau-Ctrl      OPC   0.23493    -1.237     1.707 0.753 0.904
+13 euc_dist    Abeta-Ctrl    Astro  -0.03857    -0.419     0.342 0.842 0.932
+14 euc_dist    Abeta-Ctrl     Endo  -0.06423    -0.531     0.402 0.786 0.932
+15 euc_dist    Abeta-Ctrl      InN  -0.19205    -0.867     0.483 0.575 0.932
+16 euc_dist    Abeta-Ctrl       MG   0.33936    -0.922     1.600 0.596 0.932
+17 euc_dist    Abeta-Ctrl    Oligo  -0.51332    -1.568     0.542 0.339 0.932
+18 euc_dist    Abeta-Ctrl      OPC  -0.04840    -1.173     1.076 0.932 0.932
+19 euc_dist AbetaTau-Ctrl    Astro   0.33849    -0.167     0.844 0.188 0.775
+20 euc_dist AbetaTau-Ctrl     Endo   0.27358    -0.349     0.896 0.387 0.775
+21 euc_dist AbetaTau-Ctrl      InN  -0.45353    -1.347     0.440 0.318 0.775
+22 euc_dist AbetaTau-Ctrl       MG   0.31563    -1.361     1.992 0.711 0.835
+23 euc_dist AbetaTau-Ctrl    Oligo   0.14884    -1.254     1.552 0.835 0.835
+24 euc_dist AbetaTau-Ctrl      OPC   0.15824    -1.337     1.654 0.835 0.835
+    metrica     contraste celltype efecto_de ic_inf_de ic_sup_de      p   fdr
+1  cor_dist    Abeta-Ctrl    Astro  -0.00370    -0.612    0.6046 0.9904 0.990
+2  cor_dist    Abeta-Ctrl     Endo   0.00504    -0.598    0.6084 0.9869 0.990
+3  cor_dist    Abeta-Ctrl      InN   0.53786    -0.075    1.1508 0.0851 0.359
+4  cor_dist    Abeta-Ctrl       MG   0.48195    -0.126    1.0902 0.1198 0.359
+5  cor_dist    Abeta-Ctrl    Oligo   0.12263    -0.486    0.7309 0.6914 0.990
+6  cor_dist    Abeta-Ctrl      OPC   0.18588    -0.422    0.7942 0.5475 0.990
+7  cor_dist AbetaTau-Ctrl    Astro   0.16571    -0.643    0.9747 0.6867 0.797
+8  cor_dist AbetaTau-Ctrl     Endo   0.21530    -0.590    1.0206 0.5986 0.797
+9  cor_dist AbetaTau-Ctrl      InN   0.10600    -0.706    0.9185 0.7972 0.797
+10 cor_dist AbetaTau-Ctrl       MG   0.53004    -0.279    1.3390 0.1979 0.797
+11 cor_dist AbetaTau-Ctrl    Oligo   0.37556    -0.433    1.1845 0.3611 0.797
+12 cor_dist AbetaTau-Ctrl      OPC   0.24650    -0.562    1.0555 0.5486 0.797
+13 euc_dist    Abeta-Ctrl    Astro  -0.03757    -0.647    0.5722 0.9034 0.903
+14 euc_dist    Abeta-Ctrl     Endo  -0.06423    -0.669    0.5407 0.8343 0.903
+15 euc_dist    Abeta-Ctrl      InN  -0.19379    -0.808    0.4205 0.5345 0.903
+16 euc_dist    Abeta-Ctrl       MG   0.33639    -0.273    0.9461 0.2779 0.834
+17 euc_dist    Abeta-Ctrl    Oligo  -0.51536    -1.125    0.0944 0.0971 0.583
+18 euc_dist    Abeta-Ctrl      OPC  -0.05076    -0.661    0.5590 0.8698 0.903
+19 euc_dist AbetaTau-Ctrl    Astro   0.33950    -0.471    1.1505 0.4100 0.721
+20 euc_dist AbetaTau-Ctrl     Endo   0.27358    -0.534    1.0809 0.5047 0.721
+21 euc_dist AbetaTau-Ctrl      InN  -0.45527    -1.270    0.3591 0.2716 0.721
+22 euc_dist AbetaTau-Ctrl       MG   0.31266    -0.498    1.1236 0.4479 0.721
+23 euc_dist AbetaTau-Ctrl    Oligo   0.14680    -0.664    0.9578 0.7215 0.721
+24 euc_dist AbetaTau-Ctrl      OPC   0.15588    -0.655    0.9668 0.7050 0.721
+    metrica     contraste celltype efecto_de_covariable p_covariable
+1  cor_dist    Abeta-Ctrl    Astro             -0.30825        0.446
+2  cor_dist    Abeta-Ctrl     Endo             -0.01162        0.949
+3  cor_dist    Abeta-Ctrl      InN             -0.11917        0.726
+4  cor_dist    Abeta-Ctrl       MG              0.04027        0.832
+5  cor_dist    Abeta-Ctrl    Oligo             -0.15858        0.439
+6  cor_dist    Abeta-Ctrl      OPC             -0.20968        0.615
+7  cor_dist AbetaTau-Ctrl    Astro              0.05540        0.918
+8  cor_dist AbetaTau-Ctrl     Endo              0.07221        0.768
+9  cor_dist AbetaTau-Ctrl      InN             -0.08070        0.859
+10 cor_dist AbetaTau-Ctrl       MG              0.03445        0.892
+11 cor_dist AbetaTau-Ctrl    Oligo             -0.07830        0.774
+12 cor_dist AbetaTau-Ctrl      OPC             -0.02173        0.969
+13 euc_dist    Abeta-Ctrl    Astro             -0.08426        0.657
+14 euc_dist    Abeta-Ctrl     Endo              0.01671        0.920
+15 euc_dist    Abeta-Ctrl      InN             -0.21810        0.220
+16 euc_dist    Abeta-Ctrl       MG              0.17180        0.281
+17 euc_dist    Abeta-Ctrl    Oligo             -0.15282        0.229
+18 euc_dist    Abeta-Ctrl      OPC             -0.01929        0.920
+19 euc_dist AbetaTau-Ctrl    Astro              0.17103        0.498
+20 euc_dist AbetaTau-Ctrl     Endo              0.16388        0.461
+21 euc_dist AbetaTau-Ctrl      InN             -0.13534        0.567
+22 euc_dist AbetaTau-Ctrl       MG              0.08991        0.673
+23 euc_dist AbetaTau-Ctrl    Oligo             -0.00338        0.984
+24 euc_dist AbetaTau-Ctrl      OPC              0.00156        0.995
+   efecto_de_submuestreo p_submuestreo
+1               -0.00370        0.9904
+2                0.00504        0.9869
+3                0.53786        0.0851
+4                0.48195        0.1198
+5                0.12263        0.6914
+6                0.18588        0.5475
+7                0.16571        0.6867
+8                0.21530        0.5986
+9                0.10600        0.7972
+10               0.53004        0.1979
+11               0.37556        0.3611
+12               0.24650        0.5486
+13              -0.03757        0.9034
+14              -0.06423        0.8343
+15              -0.19379        0.5345
+16               0.33639        0.2779
+17              -0.51536        0.0971
+18              -0.05076        0.8698
+19               0.33950        0.4100
+20               0.27358        0.5047
+21              -0.45527        0.2716
+22               0.31266        0.4479
+23               0.14680        0.7215
+24               0.15588        0.7050
+Correlacion de los efectos (DE) entre los dos enfoques: 0.48 
+R version 4.6.1 (2026-06-24)
+Platform: x86_64-pc-linux-gnu
+Running under: Ubuntu 24.04.4 LTS
+
+Matrix products: default
+BLAS:   /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0 
+LAPACK: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0  LAPACK version 3.12.0
+
+locale:
+ [1] LC_CTYPE=es_ES.UTF-8       LC_NUMERIC=C              
+ [3] LC_TIME=es_ES.UTF-8        LC_COLLATE=es_ES.UTF-8    
+ [5] LC_MONETARY=es_ES.UTF-8    LC_MESSAGES=es_ES.UTF-8   
+ [7] LC_PAPER=es_ES.UTF-8       LC_NAME=C                 
+ [9] LC_ADDRESS=C               LC_TELEPHONE=C            
+[11] LC_MEASUREMENT=es_ES.UTF-8 LC_IDENTIFICATION=C       
+
+time zone: Europe/Madrid
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] ggplot2_4.0.3  lmerTest_3.2-1 lme4_2.1-0     Matrix_1.7-5  
+
+loaded via a namespace (and not attached):
+ [1] generics_0.1.4        SparseArray_1.12.3    lattice_0.22-9       
+ [4] magrittr_2.0.5        grid_4.6.1            RColorBrewer_1.1-3   
+ [7] scrapper_1.6.3        mgcv_1.9-4            scales_1.4.0         
+[10] numDeriv_2016.8-1.1   textshaping_1.0.5     abind_1.4-8          
+[13] reformulas_0.4.4      Rdpack_2.6.6          cli_3.6.6            
+[16] rlang_1.3.0           rbibutils_2.4.1       XVector_0.52.0       
+[19] BiocNeighbors_2.6.0   splines_4.6.1         withr_3.0.3          
+[22] DelayedArray_0.38.2   S4Arrays_1.12.1       tools_4.6.1          
+[25] beachmat_2.28.0       parallel_4.6.1        nloptr_2.2.1         
+[28] minqa_1.2.8           dplyr_1.2.1           boot_1.3-32          
+[31] BiocGenerics_0.58.1   vctrs_0.7.3           R6_2.6.1             
+[34] matrixStats_1.5.0     stats4_4.6.1          lifecycle_1.0.5      
+[37] S4Vectors_0.50.3      IRanges_2.46.0        MASS_7.3-65          
+[40] ragg_1.5.2            pkgconfig_2.0.3       pillar_1.11.1        
+[43] gtable_0.3.6          glue_1.8.1            Rcpp_1.1.2           
+[46] systemfonts_1.3.2     tibble_3.3.1          tidyselect_1.2.1     
+[49] MatrixGenerics_1.24.0 farver_2.1.2          nlme_3.1-169         
+[52] labeling_0.4.3        compiler_4.6.1        S7_0.2.2             

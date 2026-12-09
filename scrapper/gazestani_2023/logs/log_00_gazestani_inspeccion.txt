@@ -1,0 +1,154 @@
+[1] "/home/vant/Documentos/proyectos/alzheimer_tn/data/organized_data/human/brain/snRNA/NPH"
+                                         archivo   MB
+1 Astro_data_arranged_updatedId_final_batches.qs  477
+2  Endo_data_arranged_updatedId_final_batches.qs   95
+3   ExN_data_arranged_updatedId_final_batches.qs 2317
+4   InN_data_arranged_updatedId_final_batches.qs  681
+5    MG_data_arranged_updatedId_final_batches.qs  251
+6 Oligo_data_arranged_updatedId_final_batches.qs 1864
+7   OPC_data_arranged_updatedId_final_batches.qs  207
+[1] "/home/vant/Documentos/proyectos/alzheimer_tn/data/organized_data/human/brain/snRNA/NPH/MG_data_arranged_updatedId_final_batches.qs"
+[1] "SingleCellExperiment"
+attr(,"package")
+[1] "SingleCellExperiment"
+[1] 67513    13
+[1] "counts"
+counts : dgCMatrix 
+[1] 33441 67513
+[1] "A1BG"      "A1BG-AS1"  "A2M"       "A2M-AS1"   "A2ML1"     "A2ML1-AS1"
+[1] "1020_1020_1020Y1_TCCACGTTCAGACCTA-1" "1020_1020_1020Y1_GATTCTTTCAAACCCA-1"
+[3] "1020_1020_1020Y1_TGGGAAGTCACACCCT-1" "1020_1020_1020Y1_CCTCATGCACTGTGTA-1"
+[5] "1020_1020_1020Y1_TTGCCTGAGTACTGTC-1" "1020_1020_1020Y1_TGCACGGCACTGTCCT-1"
+ [1] "nUMI"                 "nGene"                "dataset"             
+ [4] "percent.mito"         "status"               "dataset2"            
+ [7] "clusters"             "QC_Gene_total_count"  "QC_Gene_unique_count"
+[10] "QC_MT.pct"            "QC_IEG.pct"           "QC_top50_pct"        
+[13] "anno_batch"          
+
+==== nUMI ( numeric , 9791 valores distintos )
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+    503    3220    4377    4649    5786   26381 
+
+==== nGene ( integer , 4161 valores distintos )
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+    127    1986    2464    2463    2938    6746 
+
+==== dataset ( character , 52 valores distintos )
+
+1008 1016 1017 1020 1021 1025 1031 1036 1037 1049 1055 1056 1059 1065 1068 1069 
+1054 2590 1052  555 1034  653  512  627 1149 1010  618 2308  420 1929 3126 2219 
+1072 1074 1075 1076 1081 1082  846  873  878  879  881  884  886  894  896  898 
+ 414 1393 3676  990  816 2102 3098 1414 1053 2278 1217  959 2397  433  805   73 
+ 899  906  907  908  909  910  916  922  923  925  926  932  944  946  949  976 
+3051   44  637  410 1356 1234  585 2154  735  221  297 1188  238 1845 2025 1347 
+ 990  993  996  998 
+1704 2211  958 1299 
+
+==== percent.mito ( numeric , 42057 valores distintos )
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+0.0000000 0.0006594 0.0017256 0.0034435 0.0037580 0.0997567 
+
+==== status ( character , 3 valores distintos )
+
+   Abeta AbetaTau     Ctrl 
+   22993    11817    32703 
+
+==== dataset2 ( character , 52 valores distintos )
+
+   Abeta_1008    Abeta_1016    Abeta_1017    Abeta_1020    Abeta_1021 
+         1054          2590          1052           555          1034 
+   Abeta_1037    Abeta_1072    Abeta_1074    Abeta_1076    Abeta_1081 
+         1149           414          1393           990           816 
+    Abeta_894     Abeta_899     Abeta_908     Abeta_925     Abeta_946 
+          433          3051           410           221          1845 
+    Abeta_949     Abeta_990     Abeta_996     Abeta_998 AbetaTau_1036 
+         2025          1704           958          1299           627 
+AbetaTau_1049 AbetaTau_1059 AbetaTau_1065  AbetaTau_879  AbetaTau_922 
+         1010           420          1929          2278          2154 
+ AbetaTau_932  AbetaTau_993     Ctrl_1025     Ctrl_1031     Ctrl_1055 
+         1188          2211           653           512           618 
+    Ctrl_1056     Ctrl_1068     Ctrl_1069     Ctrl_1075     Ctrl_1082 
+         2308          3126          2219          3676          2102 
+     Ctrl_846      Ctrl_873      Ctrl_878      Ctrl_881      Ctrl_884 
+         3098          1414          1053          1217           959 
+     Ctrl_886      Ctrl_896      Ctrl_898      Ctrl_906      Ctrl_907 
+         2397           805            73            44           637 
+     Ctrl_909      Ctrl_910      Ctrl_916      Ctrl_923      Ctrl_926 
+         1356          1234           585           735           297 
+     Ctrl_944      Ctrl_976 
+          238          1347 
+
+==== clusters ( character , 13 valores distintos )
+
+    Macrophage_CD200R1        Microglia_BRIP1         Microglia_CCL3 
+                  1640                    778                   1042 
+  Microglia_FTH1_LYVE1    Microglia_GPNMB_LPL   Microglia_GPNMB_PLAT 
+                  5965                   1885                   6941 
+Microglia_GPR126_HCG22        Microglia_IFIT2  Microglia_LYVE1_CECR2 
+                  3108                    164                  14942 
+        Microglia_MGAM        Microglia_PAQR5      Microglia_TNFAIP3 
+                  9022                  19674                   1860 
+        Myeloid_CD300E 
+                   492 
+
+==== QC_Gene_total_count ( numeric , 9791 valores distintos )
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+    503    3220    4377    4649    5786   26381 
+
+==== QC_Gene_unique_count ( integer , 4161 valores distintos )
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+    127    1986    2464    2463    2938    6746 
+
+==== QC_MT.pct ( numeric , 42097 valores distintos )
+    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
+ 0.00000  0.06689  0.17365  0.34594  0.37736 10.05245 
+
+==== QC_IEG.pct ( numeric , 39352 valores distintos )
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+ 0.0000  0.3748  0.4572  0.4726  0.5503  4.8991 
+
+==== QC_top50_pct ( numeric , 62034 valores distintos )
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+  2.016  13.662  14.884  14.848  16.129  48.972 
+
+==== anno_batch ( character , 52 valores distintos )
+
+NPH_1008 NPH_1016 NPH_1017 NPH_1020 NPH_1021 NPH_1025 NPH_1031 NPH_1036 
+    1054     2590     1052      555     1034      653      512      627 
+NPH_1037 NPH_1049 NPH_1055 NPH_1056 NPH_1059 NPH_1065 NPH_1068 NPH_1069 
+    1149     1010      618     2308      420     1929     3126     2219 
+NPH_1072 NPH_1074 NPH_1075 NPH_1076 NPH_1081 NPH_1082  NPH_846  NPH_873 
+     414     1393     3676      990      816     2102     3098     1414 
+ NPH_878  NPH_879  NPH_881  NPH_884  NPH_886  NPH_894  NPH_896  NPH_898 
+    1053     2278     1217      959     2397      433      805       73 
+ NPH_899  NPH_906  NPH_907  NPH_908  NPH_909  NPH_910  NPH_916  NPH_922 
+    3051       44      637      410     1356     1234      585     2154 
+ NPH_923  NPH_925  NPH_926  NPH_932  NPH_944  NPH_946  NPH_949  NPH_976 
+     735      221      297     1188      238     1845     2025     1347 
+ NPH_990  NPH_993  NPH_996  NPH_998 
+    1704     2211      958     1299 
+R version 4.4.3 (2025-02-28)
+Platform: x86_64-conda-linux-gnu
+Running under: Ubuntu 24.04.4 LTS
+
+Matrix products: default
+BLAS/LAPACK: /home/vant/miniconda3/envs/qsconv/lib/libopenblasp-r0.3.33.so;  LAPACK version 3.12.0
+
+locale:
+ [1] LC_CTYPE=es_ES.UTF-8       LC_NUMERIC=C              
+ [3] LC_TIME=es_ES.UTF-8        LC_COLLATE=es_ES.UTF-8    
+ [5] LC_MONETARY=es_ES.UTF-8    LC_MESSAGES=es_ES.UTF-8   
+ [7] LC_PAPER=es_ES.UTF-8       LC_NAME=C                 
+ [9] LC_ADDRESS=C               LC_TELEPHONE=C            
+[11] LC_MEASUREMENT=es_ES.UTF-8 LC_IDENTIFICATION=C       
+
+time zone: Europe/Madrid
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+loaded via a namespace (and not attached):
+[1] compiler_4.4.3        tools_4.4.3           qs_0.27.3            
+[4] Rcpp_1.1.1-1.1        RApiSerialize_0.1.4   RcppParallel_5.1.11-2
+[7] stringfish_0.19.0    

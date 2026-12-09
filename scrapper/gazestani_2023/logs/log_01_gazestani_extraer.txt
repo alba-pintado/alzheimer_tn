@@ -1,0 +1,52 @@
+   tipo   MB
+1 Astro  477
+2  Endo   95
+3   ExN 2317
+4   InN  681
+5    MG  251
+6 Oligo 1864
+7   OPC  207
+
+==== Endo 
+Matrices: counts 
+Usando counts : dgCMatrix 32373 genes x 23076 nucleos
+
+   Abeta AbetaTau     Ctrl 
+    6694     3323     7829 
+
+==== OPC 
+Matrices: counts 
+Usando counts : dgCMatrix 33761 genes x 38277 nucleos
+
+   Abeta AbetaTau     Ctrl 
+    8363     3196    10124 
+
+==== MG 
+Matrices: counts 
+Usando counts : dgCMatrix 33441 genes x 67513 nucleos
+
+   Abeta AbetaTau     Ctrl 
+    8978     3920    11152 
+
+==== Astro 
+Matrices: counts 
+Usando counts : dgCMatrix 35028 genes x 82634 nucleos
+
+   Abeta AbetaTau     Ctrl 
+    8954     3778    10868 
+
+==== InN 
+Matrices: counts 
+Usando counts : dgCMatrix 35964 genes x 85902 nucleos
+
+   Abeta AbetaTau     Ctrl 
+    8697     4000    10168 
+
+==== Oligo 
+Matrices: counts 
+Usando counts : dgCMatrix 36394 genes x 424607 nucleos
+
+   Abeta AbetaTau     Ctrl 
+    9500     4000    11914 
+
+==== ExN 

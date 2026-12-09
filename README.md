@@ -1,12 +1,26 @@
 # Transcriptional noise in Alzheimer's disease progression
 
-Code for the MSc thesis *Transcriptional noise in Alzheimer's disease
-progression* (CBMSO). Alba Pintado, MSc in Bioinformatics and Data Science
-(ISCIII).
+Code for the MSc thesis *Decoding molecular instability: transcriptional noise in
+the context of Alzheimer's disease progression* (CBMSO). Alba Pintado, MSc in
+Bioinformatics and Data Science in Personalised Precision Medicine (ISCIII).
 
-The aim is to measure transcriptional noise (cell-to-cell variability in gene
-expression within a cell type) in single-nucleus RNA-seq of the human brain and
-compare it between Alzheimer's disease (AD) and control donors.
+**Question.** Does transcriptional noise (cell-to-cell variability in gene
+expression within a cell type) change with Alzheimer's disease (AD), early or late?
+
+**Short answer so far.** No. In two cohorts with complementary designs, late AD
+(Lau 2020, post mortem) and early AD (Gazestani 2023, biopsies of living
+patients), noise does not change in any cell type, and the equivalence tests rule
+out effects larger than about 1 SD. Sequencing depth, not disease, is the main
+driver of noise metrics, and matching depth by downsampling does not change the
+conclusion.
+
+| | Lau 2020 | Gazestani 2023 |
+|---|---|---|
+| Tissue | Prefrontal cortex, post mortem | Frontal cortex biopsies, living patients |
+| Stage | Late AD | Early (Aβ+) and intermediate (Aβ+Tau+) |
+| Donors | 21 (12 AD, 9 control) | 52 (25 control, 19 Aβ+, 8 Aβ+Tau+) |
+| Noise ~ depth, before → after matching | ρ = −0.95 → −0.01 | ρ = −0.81 → −0.08 |
+| Disease effect on noise (depth matched) | p ≥ 0.13 in all cell types | p ≥ 0.085 in all cell types |
 
 ## Workflow
 
@@ -41,43 +55,89 @@ this order:
 
 See the README in each folder for details.
 
+## Key results
+
+### Depth, not disease, drives noise metrics
+
+Noise per donor × cell type against sequencing depth, with depth as a model
+covariate (left) and with depth matched by binomial downsampling of each nucleus
+to the 20th percentile of UMIs of its cell type (right).
+
+**Lau 2020**
+
+![Lau: noise vs depth](docs/figuras/lau_ruido_vs_profundidad.png)
+
+**Gazestani 2023**
+
+![Gazestani: noise vs depth](docs/figuras/gazestani_ruido_vs_profundidad.png)
+
+### No disease effect once depth is matched
+
+Effect of disease on noise per cell type, in SD of the metric within the cell type
+(mixed model with donor as random effect; 95 % CI). Shaded: ±0.5 and ±1 SD.
+
+| Lau 2020: AD vs control | Gazestani 2023: Aβ+ and Aβ+Tau+ vs control |
+|---|---|
+| ![Lau effects](docs/figuras/lau_efectos_submuestreo.png) | ![Gazestani effects](docs/figuras/gazestani_efectos_submuestreo.png) |
+
+## Repository layout
+
+```
+alzheimer_tn/
+├── scrapper/                      R / Bioconductor (main analysis)
+│   ├── lau_2020/                  01 preprocessing → 02 analysis → 03–04 UMAP/Harmony checks
+│   │                              05 noise + mixed model → 06 depth-matched noise
+│   ├── gazestani_2023/            00 inspection → 01 extraction → 02 noise + mixed model
+│   │                              → 03 depth-matched noise
+│   └── grubman_2019/              exploratory
+├── scanpy/lau_2020/               Python version (scanpy + statsmodels)
+│   ├── 01_analisis_lau.py         Harmony, Leiden, markers, PyDESeq2
+│   └── 02_ruido_submuestreo_lau.py  noise, depth matching and mixed model
+├── docs/                          workflow and figures shown here
+└── envs/                          conda environments
+```
+
+Each script folder has its own README with the steps, results and how to run it,
+and a `logs/` folder with the output of the last run.
+
+| Step | R | Python |
+|---|---|---|
+| Preprocessing (QC, decontX, scDblFinder) | `scrapper/lau_2020/01_lau_preprocesado.R` | — (same object, exported to `.h5ad`) |
+| Analysis (HVGs, PCA, clustering, markers, pseudobulk DE) | `02_lau_analisis.R` | `scanpy/lau_2020/01_analisis_lau.py` |
+| Noise and mixed model | `05_lau_ruido_modelo_mixto.R` | `scanpy/lau_2020/02_ruido_submuestreo_lau.py` |
+| Depth-matched noise | `06_lau_ruido_submuestreo.R` | `scanpy/lau_2020/02_ruido_submuestreo_lau.py` |
+| Gazestani | `scrapper/gazestani_2023/01–03` | — |
+
+## Branches
+
+- `main`: the analysis above.
+- `alba/pasos-11-12`: steps 11 (permutation, power, convergence, metric
+  selection, donor influence, equivalence) and 12 (cross-dataset
+  meta-analysis) adapted to the supervisors' pipeline `alba_tfm`, kept apart
+  from `main` until they are merged there.
+
 ## Relation to the `alba_tfm` repository
 
-From November 2026 the thesis pipeline lives in the supervisors' repository
-`llorenslab322/alba_tfm` (private), a rewritten and extended version of the
-Lau 2020 scripts in this repository (steps 01–10: QC, doublets, ambient RNA,
-Harmony, pseudobulk DE, noise metrics with decibel/scallop/GCL and a mixed
-model of noise). This repository keeps the first version of the analysis
-(`scrapper/`, `scanpy/`) as the record of how the pipeline was built.
+From November 2026 the reference pipeline of the thesis lives in the supervisors'
+repository `llorenslab322/alba_tfm` (private): steps 01–10 (QC, doublets, ambient
+RNA, Harmony, pseudobulk DE, noise metrics and a mixed model of noise). This
+repository holds my own implementation of the analysis, used to develop and test
+the statistics, and the adaptation of steps 11–12 in the branch above.
 
-My contributions to `alba_tfm` (proposed as a pull request, November 2026):
+## Current status (09-12-2026)
 
-- **Step 11 `11_noise_inference.R`**: (A) permutation test that shuffles AD /
-  control labels between donors to check the mixed-model p-values; (B) power
-  analysis and minimum detectable effect (analytic and by simulation of the
-  mixed model); (C) convergence, singularity and stability of the fixed
-  effects across four lme4 optimisers.
-- **Step 12 `12_cross_dataset.R`**: random-effects meta-analysis
-  (DerSimonian-Laird, Q, I²) of the AD effects of Lau 2020 and Gazestani 2023
-  per metric and cell type.
-
-## Current status (27-11-2026)
-
-- Pipeline `alba_tfm`: 127,943 nuclei from 20 donors (AD6 excluded at QC).
-- Noise differs between cell types (neurons most stable, oligodendrocytes and
-  microglia least) but not between AD and control after adjusting for age, sex,
-  PMI and depth.
-- Power (step 11): with 9 vs 11 donors the minimum detectable effect per cell
-  type at 80 % power is ~1.3 SD; in Gazestani it drops to ~0.9 SD for Aβ+ vs
-  control (~1.2 SD for Aβ+Tau+, 8 donors).
-- Next: run steps 11–12 on the real step-09 tables, process Gazestani (NPH)
-  with the same pipeline, and write Results and Discussion (early vs late AD).
+- Lau and Gazestani analysed end to end with my pipeline (Gazestani without
+  excitatory neurons, which do not fit in memory on a laptop).
+- No disease effect on noise in any cell type, with depth as a covariate or
+  matched by downsampling; equivalence tests exclude effects above ~1 SD.
+- Next: excitatory neurons of Gazestani, comparison with the `alba_tfm` step-09
+  tables, and R vs Python comparison.
 
 ## Requirements
 
 - R ≥ 4.3 with `SingleCellExperiment`, `scrapper`, `celda`, `scDblFinder`,
   `scater`, `edgeR`, `org.Hs.eg.db`, `AnnotationDbi`, `BiocParallel`, `rhdf5`
-  and `dbscan`, plus `mclust` and `ggplot2` (CRAN).
+  and `dbscan`, plus `mclust`, `ggplot2`, `lme4` and `lmerTest` (CRAN); `qs` in a separate R 4.4 environment to read the Gazestani objects.
 - Python ≥ 3.10 with `scanpy`, `anndata`, `h5py`, `harmonypy`, `leidenalg`,
   `pydeseq2` and `statsmodels` (see `envs/`). DECIBEL is not on pip: clone it
   into `decibel/decibel_repo` (`git clone https://gitlab.com/olgaibanez/decibel.git decibel/decibel_repo`).
