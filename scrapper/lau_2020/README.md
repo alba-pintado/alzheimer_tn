@@ -11,6 +11,7 @@ All 21 donors are kept; the final object has 137,303 annotated nuclei.
 | 3. UMAP diagnostic (exploratory) | — | `03_lau_diagnostico_umap.R` |
 | 4. Harmony test (exploratory) | — | `04_lau_harmony.R` |
 | 5. Transcriptional noise and mixed model | — | `05_lau_ruido_modelo_mixto.R` |
+| 6. Noise with depth matched by downsampling | — | `06_lau_ruido_submuestreo.R` |
 
 The analysis script reads the object saved by the preprocessing script, so they
 must be run in that order. Scripts 3 to 5 read the analysis object and do not
@@ -149,14 +150,32 @@ the `alba_tfm` pipeline.
 - No AD effect on noise in any cell type; the permutation test agrees (FWER ≥ 0.63).
   The 95 % CIs rule out increases in `cor_dist` above ~0.6 SD.
 - Minimum detectable effect at 80 % power: 1.3 SD (1.4 SD in endothelial cells).
-- Leaving out one donor at a time never changes the significance of any effect
-  (largest shift 0.23 SD; most influential donors AD6 and NC16).
-- Equivalence (TOST): the AD effect on `cor_dist` is smaller than 1 SD in all seven
-  cell types (p ≤ 0.004) and smaller than 0.5 SD in ExN, Oligo and OPC (p < 0.05);
-  overall, effects above ~0.7 SD are ruled out.
 - Both metrics follow sequencing depth closely, so depth is a covariate, and they
   are nearly redundant with each other (rho = 0.90). NC16 and AD6, the two donors
   with the lowest depth, show high noise in most cell types.
+
+## 6. Noise with depth matched by downsampling
+
+Noise follows sequencing depth closely (ρ = −0.92), and in script 05 depth is only a
+covariate. Here depth is matched **before** measuring noise: within each cell type,
+the counts of every nucleus are binomially downsampled to the 20th percentile of
+UMIs of that type, and nuclei below it are dropped. Noise is then measured as in
+script 05 and the mixed model is fitted without the depth covariate, on the raw
+metrics and with each metric standardised within cell type (effects in SD).
+
+| | `cor_dist` |
+|---|---|
+| Target depth | 824 (Endo) to 2,012 (ExN) UMIs |
+| Nuclei kept | 109,860 of 137,303 (80 %) |
+| Correlation with original depth | −0.33 to +0.20 (was −0.92) |
+| AD effect per cell type (SD) | −0.37 to +0.86 |
+| p (FDR) | 0.16–0.90 (0.90) |
+| Agreement with script 05 effects | r = 0.44 |
+
+- Matching depth removes most of the technical dependence, and there is still no AD
+  effect in any cell type.
+- `euc_dist` ends up on a different scale in each cell type, so it is read from the
+  standardised model (`05_modelo_submuestreo_z.csv`).
 
 ## Running it
 
@@ -169,6 +188,7 @@ Rscript 02_lau_analisis.R > log_analisis.txt 2>&1
 Rscript 03_lau_diagnostico_umap.R > log_diagnostico.txt 2>&1
 Rscript 04_lau_harmony.R > log_harmony.txt 2>&1
 Rscript 05_lau_ruido_modelo_mixto.R > log_05_ruido.txt 2>&1
+Rscript 06_lau_ruido_submuestreo.R > log_06_submuestreo.txt 2>&1
 ```
 
 Outputs:
@@ -177,6 +197,7 @@ Outputs:
 - `results/02_analisis/Lau_32989152/`: mean–variance plot, scree plot, UMAPs, markers, pseudobulk results and differential abundance.
 - `results/02_analisis/Lau_32989152/diagnostico_umap/` and `.../harmony/`: island table, UMAPs and the MNN vs Harmony comparison.
 - `results/05_ruido/Lau_32989152/`: noise per donor × cell type, metric correlation, mixed-model contrasts, convergence, permutation, power, leave-one-donor-out, equivalence and figures.
+- `results/05_ruido/Lau_32989152/submuestreo/`: depth-matched noise, remaining depth dependence, mixed models (raw and standardised) and comparison with script 05.
 - `results/objects/lau_sce_preprocesado.rds` and `results/objects/lau_sce_analisis.rds`.
 
 ## References

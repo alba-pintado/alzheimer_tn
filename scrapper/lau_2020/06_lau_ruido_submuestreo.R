@@ -15,6 +15,7 @@
 #   (2) Submuestreo de cuentas por tipo celular
 #   (3) Ruido por donante x tipo (igual que en 05)
 #   (4) Modelo mixto sin covariable de profundidad
+#   (4b) El mismo modelo con cada metrica estandarizada dentro del tipo celular
 #   (5) Comparacion con el modelo del script 05
 
 # Ejecutar desde la carpeta del proyecto:
@@ -91,8 +92,8 @@ cat("Nucleos que se quedan:", length(validos), "de", length(anotados), "\n")
 
 prop <- rep(0, ncol(cuentas))
 prop[validos] <- meta$objetivo[validos] / total[validos]
-cuentas@x <- rbinom(length(cuentas@x), size = as.integer(cuentas@x),
-                    prob = rep(prop, diff(cuentas@p)))
+cuentas@x <- as.numeric(rbinom(length(cuentas@x), size = as.integer(cuentas@x),
+                               prob = rep(prop, diff(cuentas@p))))   # rbinom da enteros; la matriz necesita numeric
 cuentas <- drop0(cuentas)
 
 # Misma profundidad en todos los nucleos de un tipo: log2(cuentas + 1) sin size factors.
@@ -154,6 +155,35 @@ contrastes$fdr <- ave(contrastes$p, contrastes$metrica, FUN = function(p) p.adju
 rownames(contrastes) <- NULL
 print(contrastes, digits = 3)
 write.csv(contrastes, file.path(outdir, "03_modelo_submuestreo.csv"), row.names = FALSE)
+
+
+
+# (4b) MODELO CON LAS METRICAS ESTANDARIZADAS DENTRO DE CADA TIPO CELULAR
+#      Cada tipo se submuestrea a una profundidad distinta (de ~800 a ~2000
+#      UMIs), asi que euc_dist queda en una escala distinta en cada tipo y el
+#      modelo conjunto, que supone la misma varianza residual en todos, infla
+#      los intervalos de los tipos con poca variacion. Pasando cada metrica a
+#      z dentro de su tipo (media 0, DE 1), el efecto sale directamente en DE
+#      y las escalas son comparables. cor_dist apenas cambia; euc_dist se
+#      interpreta con este modelo.
+
+ruido_z <- ruido
+for (m in metricas) ruido_z[[m]] <- ave(ruido[[m]], ruido$celltype, FUN = function(v) (v - mean(v)) / sd(v))
+contrastes_z <- do.call(rbind, lapply(metricas, function(m) {
+  f <- as.formula(paste(m, "~ celltype + celltype:condition",
+                        paste(c("", covariables), collapse = " + "), "+ (1 | donor)"))
+  aj <- suppressMessages(suppressWarnings(lmerTest::lmer(f, data = ruido_z)))
+  cf <- coef(summary(aj))
+  cf <- cf[grepl(":conditionAD$", rownames(cf)), , drop = FALSE]
+  ic <- qt(0.975, cf[, "df"]) * cf[, "Std. Error"]
+  data.frame(metrica = m, celltype = sub("^celltype(.*):conditionAD$", "\\1", rownames(cf)),
+             efecto_de = cf[, "Estimate"], ic_inf_de = cf[, "Estimate"] - ic,
+             ic_sup_de = cf[, "Estimate"] + ic, p = cf[, "Pr(>|t|)"])
+}))
+contrastes_z$fdr <- ave(contrastes_z$p, contrastes_z$metrica, FUN = function(p) p.adjust(p, "BH"))
+rownames(contrastes_z) <- NULL
+print(contrastes_z, digits = 3)
+write.csv(contrastes_z, file.path(outdir, "05_modelo_submuestreo_z.csv"), row.names = FALSE)
 
 
 
