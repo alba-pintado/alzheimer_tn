@@ -80,6 +80,14 @@ Effect of disease on noise per cell type, in SD of the metric within the cell ty
 |---|---|
 | ![Lau effects](docs/figuras/lau_efectos_submuestreo.png) | ![Gazestani effects](docs/figuras/gazestani_efectos_submuestreo.png) |
 
+### Ambient RNA correction does not hide a signal
+
+Noise measured on the original counts instead of the decontX-corrected ones
+(Lau 2020, same nuclei, normalisation and model). Effects barely change
+(r = 0.84 between the 14 effects) and none is significant (p ≥ 0.40).
+
+![Lau: effects with and without decontX](docs/figuras/lau_con_sin_decontx.png)
+
 ## Repository layout
 
 ```
@@ -87,6 +95,7 @@ alzheimer_tn/
 ├── scrapper/                      R / Bioconductor (main analysis)
 │   ├── lau_2020/                  01 preprocessing → 02 analysis → 03–04 UMAP/Harmony checks
 │   │                              05 noise + mixed model → 06 depth-matched noise
+│   │                              → 07 noise without decontX
 │   ├── gazestani_2023/            00 inspection → 01 extraction → 02 noise + mixed model
 │   │                              → 03 depth-matched noise
 │   └── grubman_2019/              exploratory
@@ -106,6 +115,7 @@ and a `logs/` folder with the output of the last run.
 | Analysis (HVGs, PCA, clustering, markers, pseudobulk DE) | `02_lau_analisis.R` | `scanpy/lau_2020/01_analisis_lau.py` |
 | Noise and mixed model | `05_lau_ruido_modelo_mixto.R` | `scanpy/lau_2020/02_ruido_submuestreo_lau.py` |
 | Depth-matched noise | `06_lau_ruido_submuestreo.R` | `scanpy/lau_2020/02_ruido_submuestreo_lau.py` |
+| Noise without ambient RNA correction | `07_lau_ruido_sin_decontx.R` | — |
 | Gazestani | `scrapper/gazestani_2023/01–03` | — |
 
 ## Branches
@@ -128,8 +138,9 @@ the statistics, and the adaptation of steps 11–12 in the branch above.
 
 - Lau and Gazestani analysed end to end with my pipeline (Gazestani without
   excitatory neurons, which do not fit in memory on a laptop).
-- No disease effect on noise in any cell type, with depth as a covariate or
-  matched by downsampling; equivalence tests exclude effects above ~1 SD.
+- No disease effect on noise in any cell type, with depth as a covariate,
+  matched by downsampling, or measured without decontX; equivalence tests
+  exclude effects above ~1 SD.
 - Next: excitatory neurons of Gazestani, comparison with the `alba_tfm` step-09
   tables, and R vs Python comparison.
 

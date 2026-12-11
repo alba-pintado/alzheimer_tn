@@ -12,6 +12,7 @@ All 21 donors are kept; the final object has 137,303 annotated nuclei.
 | 4. Harmony test (exploratory) | — | `04_lau_harmony.R` |
 | 5. Transcriptional noise and mixed model | — | `05_lau_ruido_modelo_mixto.R` |
 | 6. Noise with depth matched by downsampling | — | `06_lau_ruido_submuestreo.R` |
+| 7. Noise without ambient RNA correction | — | `07_lau_ruido_sin_decontx.R` |
 
 The analysis script reads the object saved by the preprocessing script, so they
 must be run in that order. Scripts 3 to 5 read the analysis object and do not
@@ -177,6 +178,26 @@ metrics and with each metric standardised within cell type (effects in SD).
 - `euc_dist` ends up on a different scale in each cell type, so it is read from the
   standardised model (`05_modelo_submuestreo_z.csv`).
 
+## 7. Noise without ambient RNA correction
+
+decontX subtracts from each nucleus counts estimated from the profile of the rest,
+which could in principle make nuclei more alike and hide a disease effect. Script 07
+repeats script 05 on the **original counts** (same nuclei, size factors centred by
+donor, log2; same model, permutations, power, leave-one-donor-out and equivalence)
+and compares the effects with those of script 05.
+
+| | Without decontX |
+|---|---|
+| AD effect per cell type (SD) | −0.21 to +0.16 |
+| p (FDR) | 0.40–0.89 (≥ 0.82) |
+| Permutation p / FWER | ≥ 0.23 / ≥ 0.97 |
+| Correlation with depth (`cor_dist`) | −0.95 (unchanged) |
+| Agreement with script 05 effects | r = 0.84 |
+
+- Effects are nearly the same with and without decontX; the ambient RNA correction
+  does not explain the negative result.
+- All effects are equivalent to zero within ±1 SD (TOST).
+
 ## Running it
 
 From a terminal rather than an editor (the preprocessing takes over an hour and
@@ -189,6 +210,7 @@ Rscript 03_lau_diagnostico_umap.R > log_diagnostico.txt 2>&1
 Rscript 04_lau_harmony.R > log_harmony.txt 2>&1
 Rscript 05_lau_ruido_modelo_mixto.R > log_05_ruido.txt 2>&1
 Rscript 06_lau_ruido_submuestreo.R > log_06_submuestreo.txt 2>&1
+Rscript 07_lau_ruido_sin_decontx.R > log_07_sin_decontx.txt 2>&1
 ```
 
 Outputs:
@@ -197,6 +219,7 @@ Outputs:
 - `results/02_analisis/Lau_32989152/`: mean–variance plot, scree plot, UMAPs, markers, pseudobulk results and differential abundance.
 - `results/02_analisis/Lau_32989152/diagnostico_umap/` and `.../harmony/`: island table, UMAPs and the MNN vs Harmony comparison.
 - `results/05_ruido/Lau_32989152/`: noise per donor × cell type, metric correlation, mixed-model contrasts, convergence, permutation, power, leave-one-donor-out, equivalence and figures.
+- `results/05_ruido/Lau_32989152/sin_decontx/`: the same outputs as script 05 on the original counts, plus `15_comparacion_con_decontx.csv/.png`.
 - `results/05_ruido/Lau_32989152/submuestreo/`: depth-matched noise, remaining depth dependence, mixed models (raw and standardised) and comparison with script 05.
 - `results/objects/lau_sce_preprocesado.rds` and `results/objects/lau_sce_analisis.rds`.
 
