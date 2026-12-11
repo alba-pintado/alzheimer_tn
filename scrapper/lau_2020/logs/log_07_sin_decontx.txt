@@ -1,0 +1,432 @@
+Cargando paquete requerido: SummarizedExperiment
+Cargando paquete requerido: MatrixGenerics
+Cargando paquete requerido: matrixStats
+
+Adjuntando el paquete: ‘MatrixGenerics’
+
+The following objects are masked from ‘package:matrixStats’:
+
+    colAlls, colAnyNAs, colAnys, colAvgsPerRowSet, colCollapse,
+    colCounts, colCummaxs, colCummins, colCumprods, colCumsums,
+    colDiffs, colIQRDiffs, colIQRs, colLogSumExps, colMadDiffs,
+    colMads, colMaxs, colMeans2, colMedians, colMins, colOrderStats,
+    colProds, colQuantiles, colRanges, colRanks, colSdDiffs, colSds,
+    colSums2, colTabulates, colVarDiffs, colVars, colWeightedMads,
+    colWeightedMeans, colWeightedMedians, colWeightedSds,
+    colWeightedVars, rowAlls, rowAnyNAs, rowAnys, rowAvgsPerColSet,
+    rowCollapse, rowCounts, rowCummaxs, rowCummins, rowCumprods,
+    rowCumsums, rowDiffs, rowIQRDiffs, rowIQRs, rowLogSumExps,
+    rowMadDiffs, rowMads, rowMaxs, rowMeans2, rowMedians, rowMins,
+    rowOrderStats, rowProds, rowQuantiles, rowRanges, rowRanks,
+    rowSdDiffs, rowSds, rowSums2, rowTabulates, rowVarDiffs, rowVars,
+    rowWeightedMads, rowWeightedMeans, rowWeightedMedians,
+    rowWeightedSds, rowWeightedVars
+
+Cargando paquete requerido: GenomicRanges
+Cargando paquete requerido: stats4
+Cargando paquete requerido: BiocGenerics
+Cargando paquete requerido: generics
+
+Adjuntando el paquete: ‘generics’
+
+The following objects are masked from ‘package:base’:
+
+    as.difftime, as.factor, as.ordered, intersect, is.element, setdiff,
+    setequal, union
+
+
+Adjuntando el paquete: ‘BiocGenerics’
+
+The following objects are masked from ‘package:stats’:
+
+    IQR, mad, sd, var, xtabs
+
+The following objects are masked from ‘package:base’:
+
+    anyDuplicated, aperm, append, as.data.frame, basename, cbind,
+    colnames, dirname, do.call, duplicated, eval, evalq, Filter, Find,
+    get, grep, grepl, is.unsorted, lapply, Map, mapply, match, mget,
+    order, paste, pmax, pmax.int, pmin, pmin.int, Position, rank,
+    rbind, Reduce, rownames, sapply, saveRDS, table, tapply, unique,
+    unsplit, which.max, which.min
+
+Cargando paquete requerido: S4Vectors
+
+Adjuntando el paquete: ‘S4Vectors’
+
+The following object is masked from ‘package:utils’:
+
+    findMatches
+
+The following objects are masked from ‘package:base’:
+
+    expand.grid, I, unname
+
+Cargando paquete requerido: IRanges
+Cargando paquete requerido: Seqinfo
+Cargando paquete requerido: Biobase
+Welcome to Bioconductor
+
+    Vignettes contain introductory material; view with
+    'browseVignettes()'. To cite Bioconductor, see
+    'citation("Biobase")', and for packages 'citation("pkgname")'.
+
+
+Adjuntando el paquete: ‘Biobase’
+
+The following object is masked from ‘package:MatrixGenerics’:
+
+    rowMedians
+
+The following objects are masked from ‘package:matrixStats’:
+
+    anyMissing, rowMedians
+
+
+Adjuntando el paquete: ‘Matrix’
+
+The following object is masked from ‘package:S4Vectors’:
+
+    expand
+
+Cargando paquete requerido: lme4
+
+Adjuntando el paquete: ‘lme4’
+
+The following object is masked from ‘package:generics’:
+
+    refit
+
+
+Adjuntando el paquete: ‘lmerTest’
+
+The following object is masked from ‘package:lme4’:
+
+    lmer
+
+The following object is masked from ‘package:stats’:
+
+    step
+
+[1]  29447 137303
+Loading required namespace: scrapper
+[1] "DelayedMatrix"
+attr(,"package")
+[1] "DelayedArray"
+[1] 137303
+      
+        Ctrl    AD
+  AD1      0  4680
+  AD10     0 12479
+  AD13     0  1465
+  AD19     0  3027
+  AD2      0 11531
+  AD20     0  7087
+  AD21     0  6722
+  AD4      0  4559
+  AD5      0  9539
+  AD6      0  2321
+  AD8      0  2184
+  AD9      0  7859
+  NC11  2927     0
+  NC12 11616     0
+  NC14  8463     0
+  NC15  6473     0
+  NC16  4982     0
+  NC17 11003     0
+  NC18  8294     0
+  NC3   5054     0
+  NC7   5038     0
+[1] "age" "sex"
+[1]  29447 137303
+            used   (Mb) gc trigger    (Mb)   max used    (Mb)
+Ncells   7194259  384.3   13174638   703.7   10126084   540.8
+Vcells 660540406 5039.6 1889894936 14418.8 1966897425 15006.3
+[1] 3000
+[1]   3000 137303
+            used   (Mb) gc trigger    (Mb)   max used    (Mb)
+Ncells   7170140  383.0   13174638   703.7   10126084   540.8
+Vcells 762136105 5814.7 1889894936 14418.8 1966897425 15006.3
+[1] 144
+  donor celltype condition nucleos  cor_dist  euc_dist log10_umis
+1   AD1    Astro        AD     250 0.1727389  9.589186   3.658917
+2   AD1     Endo        AD      33 0.4259271 13.153218   3.412124
+3   AD1      ExN        AD    1180 0.1125674  7.661258   4.109376
+4   AD1      InN        AD     722 0.2094305 10.611848   3.843202
+5   AD1       MG        AD     337 0.2671637 11.858943   3.402949
+6   AD1    Oligo        AD    1928 0.2609929 12.622075   3.319105
+  genes_detectados age sex
+1           2220.5  69   M
+2           1640.0  69   M
+3           4322.0  69   M
+4           2955.0  69   M
+5           1592.0  69   M
+6           1208.5  69   M
+       
+        Ctrl AD
+  Astro    9 12
+  Endo     8 10
+  ExN      9 12
+  InN      9 12
+  MG       9 12
+  Oligo    9 12
+  OPC      9 12
+                 cor_dist euc_dist log10_umis genes_detectados
+cor_dist             1.00     0.90      -0.95            -0.92
+euc_dist             0.90     1.00      -0.93            -0.92
+log10_umis          -0.95    -0.93       1.00             0.98
+genes_detectados    -0.92    -0.92       0.98             1.00
+[1] "cor_dist y euc_dist son redundantes: basta con una"
+    metrica celltype   efecto efecto_de ic_inf_de ic_sup_de      t   gl     p
+1  cor_dist    Astro  0.00618    0.0731    -0.344     0.490  0.349 77.3 0.728
+2  cor_dist     Endo -0.01249   -0.1877    -0.746     0.370 -0.669 85.7 0.506
+3  cor_dist      ExN -0.00253   -0.0278    -0.416     0.360 -0.143 77.2 0.887
+4  cor_dist      InN -0.01496   -0.2053    -0.689     0.278 -0.846 77.4 0.400
+5  cor_dist       MG -0.01334   -0.1631    -0.594     0.268 -0.753 77.3 0.454
+6  cor_dist    Oligo  0.01397    0.1621    -0.247     0.571  0.789 77.3 0.432
+7  cor_dist      OPC -0.00978   -0.1691    -0.778     0.440 -0.553 77.4 0.582
+8  euc_dist    Astro  0.30966    0.1400    -0.284     0.564  0.665 47.1 0.509
+9  euc_dist     Endo -0.14881   -0.1377    -1.039     0.764 -0.306 53.8 0.761
+10 euc_dist      ExN  0.23944    0.1430    -0.417     0.703  0.514 47.1 0.610
+11 euc_dist      InN -0.07408   -0.0584    -0.797     0.680 -0.159 47.1 0.874
+12 euc_dist       MG -0.19246   -0.1127    -0.661     0.436 -0.413 47.1 0.681
+13 euc_dist    Oligo -0.33819   -0.2136    -0.805     0.378 -0.727 47.1 0.471
+14 euc_dist      OPC  0.22461    0.1252    -0.397     0.647  0.483 47.1 0.632
+     fdr
+1  0.849
+2  0.815
+3  0.887
+4  0.815
+5  0.815
+6  0.815
+7  0.815
+8  0.874
+9  0.874
+10 0.874
+11 0.874
+12 0.874
+13 0.874
+14 0.874
+Aviso:
+the ‘nobars’ function has moved to the reformulas package. Please update your imports, or ask an upstream package maintainer to do so. 
+              metrica converge avisos singular de_donante de_residual
+(Intercept)  cor_dist     TRUE           FALSE     0.0168      0.0342
+(Intercept)1 euc_dist     TRUE           FALSE     0.5776      0.7943
+             max_diferencia_optimizadores max_diferencia_mco
+(Intercept)                      1.29e-08            0.00255
+(Intercept)1                     4.28e-07            0.08365
+    metrica celltype      t p_permutacion p_fwer permutaciones_validas     p
+1  cor_dist    Astro  0.349         0.505  0.999                  1000 0.728
+2  cor_dist     Endo -0.669         0.693  0.994                  1000 0.506
+3  cor_dist      ExN -0.143         0.821  1.000                  1000 0.887
+4  cor_dist      InN -0.846         0.253  0.970                  1000 0.400
+5  cor_dist       MG -0.753         0.507  0.987                  1000 0.454
+6  cor_dist    Oligo  0.789         0.829  0.980                  1000 0.432
+7  cor_dist      OPC -0.553         0.231  0.999                  1000 0.582
+8  euc_dist    Astro  0.665         0.240  0.995                  1000 0.509
+9  euc_dist     Endo -0.306         0.711  1.000                  1000 0.761
+10 euc_dist      ExN  0.514         0.585  1.000                  1000 0.610
+11 euc_dist      InN -0.159         0.884  1.000                  1000 0.874
+12 euc_dist       MG -0.413         0.974  1.000                  1000 0.681
+13 euc_dist    Oligo -0.727         0.859  0.993                  1000 0.471
+14 euc_dist      OPC  0.483         0.299  1.000                  1000 0.632
+     fdr
+1  0.849
+2  0.815
+3  0.887
+4  0.815
+5  0.815
+6  0.815
+7  0.815
+8  0.874
+9  0.874
+10 0.874
+11 0.874
+12 0.874
+13 0.874
+14 0.874
+  celltype donantes_ctrl donantes_ad efecto_minimo_de
+1    Astro             9          12             1.30
+2     Endo             8          10             1.42
+3      ExN             9          12             1.30
+4      InN             9          12             1.30
+5       MG             9          12             1.30
+6    Oligo             9          12             1.30
+7      OPC             9          12             1.30
+  efecto_minimo_de_bonferroni potencia_0.5de
+1                        1.73          0.188
+2                        1.90          0.166
+3                        1.73          0.188
+4                        1.73          0.188
+5                        1.73          0.188
+6                        1.73          0.188
+7                        1.73          0.188
+    metrica celltype efecto_todos_de  min_de   max_de donante_mas_influyente
+1  cor_dist    Astro          0.0731  0.0308  0.13274                    AD6
+2  euc_dist    Astro          0.1400  0.0347  0.22048                    AD6
+3  cor_dist     Endo         -0.1877 -0.3407  0.00180                   AD13
+4  euc_dist     Endo         -0.1377 -0.2664 -0.03667                   NC11
+5  cor_dist      ExN         -0.0278 -0.0751  0.00146                   NC11
+6  euc_dist      ExN          0.1430  0.0412  0.19406                   NC11
+7  cor_dist      InN         -0.2053 -0.2778 -0.14303                   NC11
+8  euc_dist      InN         -0.0584 -0.2414  0.00715                   NC16
+9  cor_dist       MG         -0.1631 -0.2304  0.00905                   NC16
+10 euc_dist       MG         -0.1127 -0.2108  0.08265                    AD6
+11 cor_dist    Oligo          0.1621  0.0274  0.21113                    AD6
+12 euc_dist    Oligo         -0.2136 -0.2662 -0.05360                    AD6
+13 cor_dist      OPC         -0.1691 -0.2374 -0.08786                    AD6
+14 euc_dist      OPC          0.1252 -0.0528  0.21572                    AD6
+   cambio_max_de cambios_de_signo cambios_de_significacion
+1         0.0597                0                        0
+2         0.1053                0                        0
+3         0.1895                1                        0
+4         0.1287                0                        0
+5         0.0473                1                        0
+6         0.1018                0                        0
+7         0.0725                0                        0
+8         0.1830                1                        0
+9         0.1722                1                        0
+10        0.1954                1                        0
+11        0.1347                0                        0
+12        0.1600                0                        0
+13        0.0812                0                        0
+14        0.1779                1                        0
+    metrica celltype delta_de efecto_de ic90_inf_de ic90_sup_de descarta_mas_de
+1  cor_dist    Astro      0.5    0.0731      -0.275       0.421           0.421
+2  cor_dist     Endo      0.5   -0.1877      -0.654       0.279           0.654
+3  cor_dist      ExN      0.5   -0.0278      -0.352       0.296           0.352
+4  cor_dist      InN      0.5   -0.2053      -0.610       0.199           0.610
+5  cor_dist       MG      0.5   -0.1631      -0.524       0.197           0.524
+6  cor_dist    Oligo      0.5    0.1621      -0.180       0.504           0.504
+7  cor_dist      OPC      0.5   -0.1691      -0.678       0.340           0.678
+8  euc_dist    Astro      0.5    0.1400      -0.213       0.493           0.493
+9  euc_dist     Endo      0.5   -0.1377      -0.890       0.615           0.890
+10 euc_dist      ExN      0.5    0.1430      -0.324       0.610           0.610
+11 euc_dist      InN      0.5   -0.0584      -0.674       0.557           0.674
+12 euc_dist       MG      0.5   -0.1127      -0.570       0.345           0.570
+13 euc_dist    Oligo      0.5   -0.2136      -0.707       0.280           0.707
+14 euc_dist      OPC      0.5    0.1252      -0.310       0.560           0.560
+15 cor_dist    Astro      1.0    0.0731      -0.275       0.421           0.421
+16 cor_dist     Endo      1.0   -0.1877      -0.654       0.279           0.654
+17 cor_dist      ExN      1.0   -0.0278      -0.352       0.296           0.352
+18 cor_dist      InN      1.0   -0.2053      -0.610       0.199           0.610
+19 cor_dist       MG      1.0   -0.1631      -0.524       0.197           0.524
+20 cor_dist    Oligo      1.0    0.1621      -0.180       0.504           0.504
+21 cor_dist      OPC      1.0   -0.1691      -0.678       0.340           0.678
+22 euc_dist    Astro      1.0    0.1400      -0.213       0.493           0.493
+23 euc_dist     Endo      1.0   -0.1377      -0.890       0.615           0.890
+24 euc_dist      ExN      1.0    0.1430      -0.324       0.610           0.610
+25 euc_dist      InN      1.0   -0.0584      -0.674       0.557           0.674
+26 euc_dist       MG      1.0   -0.1127      -0.570       0.345           0.570
+27 euc_dist    Oligo      1.0   -0.2136      -0.707       0.280           0.707
+28 euc_dist      OPC      1.0    0.1252      -0.310       0.560           0.560
+     p_tost equivalente
+1  2.24e-02        TRUE
+2  1.34e-01       FALSE
+3  8.83e-03        TRUE
+4  1.14e-01       FALSE
+5  6.20e-02       FALSE
+6  5.19e-02       FALSE
+7  1.41e-01       FALSE
+8  4.70e-02        TRUE
+9  2.12e-01       FALSE
+10 1.03e-01       FALSE
+11 1.17e-01       FALSE
+12 8.11e-02       FALSE
+13 1.67e-01       FALSE
+14 7.75e-02       FALSE
+15 1.54e-05        TRUE
+16 2.41e-03        TRUE
+17 1.80e-06        TRUE
+18 7.96e-04        TRUE
+19 1.16e-04        TRUE
+20 5.40e-05        TRUE
+21 4.07e-03        TRUE
+22 8.52e-05        TRUE
+23 3.02e-02        TRUE
+24 1.73e-03        TRUE
+25 6.77e-03        TRUE
+26 1.06e-03        TRUE
+27 5.11e-03        TRUE
+28 7.47e-04        TRUE
+    metrica celltype efecto_de_con_decontx p_con_decontx efecto_de_sin_decontx
+1  cor_dist    Astro               0.21484         0.259                0.0731
+2  cor_dist     Endo              -0.13851         0.568               -0.1877
+3  cor_dist      ExN               0.00762         0.973               -0.0278
+4  cor_dist      InN              -0.22720         0.422               -0.2053
+5  cor_dist       MG              -0.30928         0.136               -0.1631
+6  cor_dist    Oligo              -0.00323         0.991                0.1621
+7  cor_dist      OPC               0.00786         0.977               -0.1691
+8  euc_dist    Astro               0.16007         0.493                0.1400
+9  euc_dist     Endo              -0.13763         0.795               -0.1377
+10 euc_dist      ExN               0.13047         0.699                0.1430
+11 euc_dist      InN              -0.11107         0.800               -0.0584
+12 euc_dist       MG              -0.12748         0.663               -0.1127
+13 euc_dist    Oligo              -0.26486         0.386               -0.2136
+14 euc_dist      OPC               0.17339         0.532                0.1252
+   p_sin_decontx
+1          0.728
+2          0.506
+3          0.887
+4          0.400
+5          0.454
+6          0.432
+7          0.582
+8          0.509
+9          0.761
+10         0.610
+11         0.874
+12         0.681
+13         0.471
+14         0.632
+Correlacion de los efectos (DE) con y sin decontX: 0.84 
+R version 4.6.1 (2026-06-24)
+Platform: x86_64-pc-linux-gnu
+Running under: Ubuntu 24.04.4 LTS
+
+Matrix products: default
+BLAS:   /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0 
+LAPACK: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0  LAPACK version 3.12.0
+
+locale:
+ [1] LC_CTYPE=es_ES.UTF-8       LC_NUMERIC=C              
+ [3] LC_TIME=es_ES.UTF-8        LC_COLLATE=es_ES.UTF-8    
+ [5] LC_MONETARY=es_ES.UTF-8    LC_MESSAGES=es_ES.UTF-8   
+ [7] LC_PAPER=es_ES.UTF-8       LC_NAME=C                 
+ [9] LC_ADDRESS=C               LC_TELEPHONE=C            
+[11] LC_MEASUREMENT=es_ES.UTF-8 LC_IDENTIFICATION=C       
+
+time zone: Europe/Madrid
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats4    stats     graphics  grDevices utils     datasets  methods  
+[8] base     
+
+other attached packages:
+ [1] ggplot2_4.0.3               lmerTest_3.2-1             
+ [3] lme4_2.1-0                  Matrix_1.7-5               
+ [5] SingleCellExperiment_1.34.0 SummarizedExperiment_1.42.0
+ [7] Biobase_2.72.0              GenomicRanges_1.64.0       
+ [9] Seqinfo_1.2.0               IRanges_2.46.0             
+[11] S4Vectors_0.50.3            BiocGenerics_0.58.1        
+[13] generics_0.1.4              MatrixGenerics_1.24.0      
+[15] matrixStats_1.5.0          
+
+loaded via a namespace (and not attached):
+ [1] SparseArray_1.12.3  lattice_0.22-9      magrittr_2.0.5     
+ [4] grid_4.6.1          RColorBrewer_1.1-3  scrapper_1.6.3     
+ [7] scales_1.4.0        textshaping_1.0.5   numDeriv_2016.8-1.1
+[10] abind_1.4-8         reformulas_0.4.4    Rdpack_2.6.6       
+[13] cli_3.6.6           rlang_1.3.0         rbibutils_2.4.1    
+[16] XVector_0.52.0      BiocNeighbors_2.6.0 splines_4.6.1      
+[19] withr_3.0.3         DelayedArray_0.38.2 S4Arrays_1.12.1    
+[22] parallel_4.6.1      tools_4.6.1         beachmat_2.28.0    
+[25] nloptr_2.2.1        minqa_1.2.8         dplyr_1.2.1        
+[28] boot_1.3-32         vctrs_0.7.3         R6_2.6.1           
+[31] lifecycle_1.0.5     MASS_7.3-65         ragg_1.5.2         
+[34] pkgconfig_2.0.3     pillar_1.11.1       gtable_0.3.6       
+[37] glue_1.8.1          Rcpp_1.1.2          systemfonts_1.3.2  
+[40] tibble_3.3.1        tidyselect_1.2.1    farver_2.1.2       
+[43] nlme_3.1-169        labeling_0.4.3      compiler_4.6.1     
+[46] S7_0.2.2           
