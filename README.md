@@ -7,20 +7,11 @@ Bioinformatics and Data Science in Personalised Precision Medicine (ISCIII).
 **Question.** Does transcriptional noise (cell-to-cell variability in gene
 expression within a cell type) change with Alzheimer's disease (AD), early or late?
 
-**Short answer so far.** No. In two cohorts with complementary designs, late AD
-(Lau 2020, post mortem) and early AD (Gazestani 2023, biopsies of living
-patients), noise does not change in any cell type, and the equivalence tests rule
-out effects larger than about 1 SD. Sequencing depth, not disease, is the main
-driver of noise metrics, and matching depth by downsampling does not change the
-conclusion.
-
 | | Lau 2020 | Gazestani 2023 |
 |---|---|---|
 | Tissue | Prefrontal cortex, post mortem | Frontal cortex biopsies, living patients |
 | Stage | Late AD | Early (Aβ+) and intermediate (Aβ+Tau+) |
 | Donors | 21 (12 AD, 9 control) | 52 (25 control, 19 Aβ+, 8 Aβ+Tau+) |
-| Noise ~ depth, before → after matching | ρ = −0.95 → −0.01 | ρ = −0.81 → −0.08 |
-| Disease effect on noise (depth matched) | p ≥ 0.13 in all cell types | p ≥ 0.085 in all cell types |
 
 ## Workflow
 
@@ -54,39 +45,6 @@ this order:
    and the noise scripts will be added once they have been run and reviewed.
 
 See the README in each folder for details.
-
-## Key results
-
-### Depth, not disease, drives noise metrics
-
-Noise per donor × cell type against sequencing depth, with depth as a model
-covariate (left) and with depth matched by binomial downsampling of each nucleus
-to the 20th percentile of UMIs of its cell type (right).
-
-**Lau 2020**
-
-![Lau: noise vs depth](docs/figuras/lau_ruido_vs_profundidad.png)
-
-**Gazestani 2023**
-
-![Gazestani: noise vs depth](docs/figuras/gazestani_ruido_vs_profundidad.png)
-
-### No disease effect once depth is matched
-
-Effect of disease on noise per cell type, in SD of the metric within the cell type
-(mixed model with donor as random effect; 95 % CI). Shaded: ±0.5 and ±1 SD.
-
-| Lau 2020: AD vs control | Gazestani 2023: Aβ+ and Aβ+Tau+ vs control |
-|---|---|
-| ![Lau effects](docs/figuras/lau_efectos_submuestreo.png) | ![Gazestani effects](docs/figuras/gazestani_efectos_submuestreo.png) |
-
-### Ambient RNA correction does not hide a signal
-
-Noise measured on the original counts instead of the decontX-corrected ones
-(Lau 2020, same nuclei, normalisation and model). Effects barely change
-(r = 0.84 between the 14 effects) and none is significant (p ≥ 0.40).
-
-![Lau: effects with and without decontX](docs/figuras/lau_con_sin_decontx.png)
 
 ## Repository layout
 
@@ -134,13 +92,13 @@ RNA, Harmony, pseudobulk DE, noise metrics and a mixed model of noise). This
 repository holds my own implementation of the analysis, used to develop and test
 the statistics, and the adaptation of steps 11–12 in the branch above.
 
-## Current status (09-12-2026)
+## Current status (11-12-2026)
 
-- Lau and Gazestani analysed end to end with my pipeline (Gazestani without
+- Lau and Gazestani processed end to end with my pipeline (Gazestani without
   excitatory neurons, which do not fit in memory on a laptop).
-- No disease effect on noise in any cell type, with depth as a covariate,
-  matched by downsampling, or measured without decontX; equivalence tests
-  exclude effects above ~1 SD.
+- Noise metrics, mixed models and robustness checks (permutation, power,
+  leave-one-donor-out, equivalence, depth matching, analysis without decontX)
+  implemented and run.
 - Next: excitatory neurons of Gazestani, comparison with the `alba_tfm` step-09
   tables, and R vs Python comparison.
 
