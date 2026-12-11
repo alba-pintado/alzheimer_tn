@@ -79,7 +79,7 @@ and a `logs/` folder with the output of the last run.
 ## Branches
 
 - `main`: the analysis above.
-- `alba/pasos-11-12`: steps 11 (permutation, power, convergence, metric
+- `inferencia-ruido`: steps 11 (permutation, power, convergence, metric
   selection, donor influence, equivalence) and 12 (cross-dataset
   meta-analysis) adapted to the supervisors' pipeline `alba_tfm`, kept apart
   from `main` until they are merged there.
