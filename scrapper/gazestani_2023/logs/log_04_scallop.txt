@@ -1,0 +1,42 @@
+nohup: no se tendrá en cuenta la entrada
+[18:24:46] Leyendo obs.csv 
+[18:24:48] 775850 núcleos, 51 donantes 
+# A tibble: 3 × 2
+  condition     n
+  <chr>     <int>
+1 Abeta        19
+2 AbetaTau      8
+3 Ctrl         24
+[18:24:48] ===== Astro ===== 
+[18:24:48] 63577 núcleos, 51 donantes 
+[18:24:49] Ruido vs log10 UMIs: rho núcleo = -0.22 | rho donante = -0.45 
+[18:24:49] 6 subpoblaciones modelables; 0 excluidas por ceros 
+[18:24:55] Modelo A | 0.1 min | pdHess TRUE | subpoblaciones FDR < 0,1: 1 
+[18:27:57] Modelo B | 3 min | pdHess TRUE | subpoblaciones FDR < 0,1: 1 
+[18:27:58] Astro terminado en 3.2 min 
+[18:27:58] ===== InN ===== 
+[18:27:58] 63370 núcleos, 51 donantes 
+[18:27:58] Ruido vs log10 UMIs: rho núcleo = -0.14 | rho donante = -0.17 
+[18:27:58] 30 subpoblaciones modelables; 1 excluidas por ceros 
+[18:28:15] Modelo A | 0.3 min | pdHess TRUE | subpoblaciones FDR < 0,1: 2 
+[18:33:39] Modelo B | 5.4 min | pdHess TRUE | subpoblaciones FDR < 0,1: 2 
+[18:33:39] InN terminado en 5.7 min 
+[18:33:39] ===== MG ===== 
+[18:33:39] 63852 núcleos, 51 donantes 
+[18:33:39] Ruido vs log10 UMIs: rho núcleo = 0.01 | rho donante = 0.06 
+[18:33:39] 13 subpoblaciones modelables; 0 excluidas por ceros 
+[18:33:48] Modelo A | 0.1 min | pdHess TRUE | subpoblaciones FDR < 0,1: 0 
+[18:38:20] Modelo B | 4.5 min | pdHess TRUE | subpoblaciones FDR < 0,1: 2 
+[18:38:20] MG terminado en 4.7 min 
+[18:38:20] ===== OPC ===== 
+[18:38:21] 36226 núcleos, 51 donantes 
+[18:38:21] Ruido vs log10 UMIs: rho núcleo = -0.38 | rho donante = -0.65 
+[18:38:21] 5 subpoblaciones modelables; 1 excluidas por ceros 
+[18:38:24] Modelo A | 0 min | pdHess TRUE | subpoblaciones FDR < 0,1: 0 
+[18:39:56] Modelo B | 1.5 min | pdHess TRUE | subpoblaciones FDR < 0,1: 1 
+[18:39:56] OPC terminado en 1.6 min 
+[18:39:56] ===== ExN ===== 
+[18:39:57] 189973 núcleos, 49 donantes 
+[18:39:57] Ruido vs log10 UMIs: rho núcleo = 0 | rho donante = -0.41 
+[18:39:57] 15 subpoblaciones modelables; 3 excluidas por ceros 
+[18:40:18] Modelo A | 0.4 min | pdHess TRUE | subpoblaciones FDR < 0,1: 5 

@@ -1,0 +1,88 @@
+[18:24:14] Leyendo obs.csv 
+[18:24:15] 775850 núcleos, 51 donantes 
+# A tibble: 3 × 2
+  condition     n
+  <chr>     <int>
+1 Abeta        19
+2 AbetaTau      8
+3 Ctrl         24
+[18:24:16] ===== Endo ===== 
+[18:24:16] 9294 núcleos, 51 donantes 
+[18:24:16] Ruido vs log10 UMIs: rho núcleo = -0.03 | rho donante = -0.1 
+[18:24:16] 12 subpoblaciones modelables; 0 excluidas por ceros 
+[18:24:19] Modelo A | 0 min | pdHess TRUE | subpoblaciones FDR < 0,1: 1 
+[18:24:44] Modelo B | 0.4 min | pdHess TRUE | subpoblaciones FDR < 0,1: 1 
+[18:24:45] Endo terminado en 0.5 min 
+
+Subpoblaciones con FDR < 0,1 (modelo A de Maxi) y qué pasa con la profundidad (B):
+# A tibble: 1 × 7
+  tipo  contraste     subpoblacion       estimate_A   fdr_A estimate_B  fdr_B
+  <chr> <chr>         <chr>                   <dbl>   <dbl>      <dbl>  <dbl>
+1 Endo  Abeta_vs_Ctrl Endothelial_GPR126      0.421 0.00687      0.387 0.0193
+
+Correlación de efectos A vs B: 0.982 
+
+Efecto por tipo celular (modelo A):
+# A tibble: 2 × 7
+  tipo  contraste        subpoblaciones estimate     se      z     p
+  <chr> <chr>                     <dbl>    <dbl>  <dbl>  <dbl> <dbl>
+1 Endo  Abeta_vs_Ctrl                12   0.0181 0.0420  0.431 0.667
+2 Endo  AbetaTau_vs_Ctrl             12  -0.0778 0.0553 -1.41  0.159
+
+Modelo por donante (C):
+# A tibble: 2 × 8
+  tipo  contraste        donantes estimate      se     t      p efecto_de
+  <chr> <chr>               <dbl>    <dbl>   <dbl> <dbl>  <dbl>     <dbl>
+1 Endo  Abeta_vs_Ctrl          51  0.0109  0.00507 2.15  0.0368     0.683
+2 Endo  AbetaTau_vs_Ctrl       51  0.00404 0.00729 0.554 0.582      0.252
+
+Profundidad:
+# A tibble: 1 × 3
+  tipo  rho_nucleo rho_donante
+  <chr>      <dbl>       <dbl>
+1 Endo     -0.0330     -0.0951
+R version 4.6.1 (2026-06-24)
+Platform: x86_64-pc-linux-gnu
+Running under: Ubuntu 24.04.4 LTS
+
+Matrix products: default
+BLAS:   /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0 
+LAPACK: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0  LAPACK version 3.12.0
+
+locale:
+ [1] LC_CTYPE=es_ES.UTF-8       LC_NUMERIC=C              
+ [3] LC_TIME=es_ES.UTF-8        LC_COLLATE=es_ES.UTF-8    
+ [5] LC_MONETARY=es_ES.UTF-8    LC_MESSAGES=es_ES.UTF-8   
+ [7] LC_PAPER=es_ES.UTF-8       LC_NAME=C                 
+ [9] LC_ADDRESS=C               LC_TELEPHONE=C            
+[11] LC_MEASUREMENT=es_ES.UTF-8 LC_IDENTIFICATION=C       
+
+time zone: Europe/Madrid
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] glmmTMB_1.1.15.2 ggplot2_4.0.3    tidyr_1.3.2      readr_2.2.0     
+[5] dplyr_1.2.1     
+
+loaded via a namespace (and not attached):
+ [1] utf8_1.2.6          sandwich_3.1-3      generics_0.1.4     
+ [4] lattice_0.22-9      lme4_2.1-0          hms_1.1.4          
+ [7] magrittr_2.0.5      grid_4.6.1          RColorBrewer_1.1-3 
+[10] Matrix_1.7-5        RTMB_3.0            mgcv_1.9-4         
+[13] purrr_1.2.2         scales_1.4.0        textshaping_1.0.5  
+[16] codetools_0.2-20    numDeriv_2016.8-1.1 reformulas_0.4.4   
+[19] Rdpack_2.6.6        cli_3.6.6           rlang_1.3.0        
+[22] crayon_1.5.3        rbibutils_2.4.1     bit64_4.8.6        
+[25] splines_4.6.1       withr_3.0.3         parallel_4.6.1     
+[28] tools_4.6.1         tzdb_0.5.0          nloptr_2.2.1       
+[31] minqa_1.2.8         boot_1.3-32         vctrs_0.7.3        
+[34] R6_2.6.1            zoo_1.9-1           lifecycle_1.0.5    
+[37] bit_4.6.0           vroom_1.7.1         MASS_7.3-65        
+[40] ragg_1.5.2          pkgconfig_2.0.3     pillar_1.11.1      
+[43] gtable_0.3.6        glue_1.8.1          Rcpp_1.1.2         
+[46] systemfonts_1.3.2   tibble_3.3.1        tidyselect_1.2.1   
+[49] farver_2.1.2        nlme_3.1-169        labeling_0.4.3     
+[52] TMB_1.9.27          compiler_4.6.1      S7_0.2.2           
