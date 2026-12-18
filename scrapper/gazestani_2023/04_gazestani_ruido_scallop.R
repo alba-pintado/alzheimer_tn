@@ -37,6 +37,8 @@
 #       profundidad.csv        correlación ruido - log10 UMIs
 #       diagnostico.csv        convergencia de los modelos
 #       fig_A_vs_B.png         efecto por subpoblación con y sin profundidad
+#   results/05_ruido/Gazestani_NPH/scallop/fig_subpoblaciones_scallop.png
+#   results/05_ruido/Gazestani_NPH/scallop/fig_resumen_tipos.png
 #   results/05_ruido/Gazestani_NPH/scallop/resumen_*.csv (al terminar todos)
 #
 # Uso
@@ -250,23 +252,6 @@ analizar_tipo <- function(tipo) {
   write_csv(out_c, file.path(outdir, "C_donante.csv"))
   write_csv(por_donante, file.path(outdir, "C_ruido_por_donante.csv"))
 
-  # (3e) Figura: efecto por subpoblación con y sin profundidad
-  comp <- inner_join(res$A$sub, res$B$sub, by = c("contraste", "subpoblacion"),
-                     suffix = c("_A", "_B"))
-  p <- ggplot(comp, aes(estimate_A, estimate_B)) +
-    geom_abline(linetype = "dashed", colour = "grey50") +
-    geom_hline(yintercept = 0, colour = "grey85") + geom_vline(xintercept = 0, colour = "grey85") +
-    geom_point(aes(colour = fdr_A < 0.1), size = 2.4) +
-    scale_colour_manual(values = c(`FALSE` = "grey60", `TRUE` = "#B5543C"),
-                        labels = c("FDR >= 0,1", "FDR < 0,1 (modelo de Maxi)"), name = NULL) +
-    facet_wrap(~ gsub("_", " ", contraste)) +
-    labs(x = "Efecto sin profundidad (logit, modelo de Maxi)",
-         y = "Efecto con la profundidad como covariable",
-         title = paste0(tipo, ": efecto de la condición por subpoblación"),
-         subtitle = "Ruido scallop, beta ordenada; cada punto es una subpoblación") +
-    theme_bw(base_size = 12) + theme(legend.position = "top")
-  ggsave(file.path(outdir, "fig_A_vs_B.png"), p, width = 9, height = 5, dpi = 200, bg = "white")
-
   msg(tipo, "terminado en", round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1), "min")
 }
 
@@ -304,4 +289,112 @@ if (!is.null(sigA) && !is.null(sigB)) {
 cat("\nEfecto por tipo celular (modelo A):\n"); print(leer("A_tipo.csv"))
 cat("\nModelo por donante (C):\n"); print(leer("C_donante.csv"))
 cat("\nProfundidad:\n"); print(leer("profundidad.csv"))
+# ==== FIGURAS ====
+#     Solo leen las tablas que ha escrito este script. Para rehacerlas sin
+#     repetir el análisis: Rscript scrapper/figuras/solo_figuras.R scrapper/gazestani_2023/04_gazestani_ruido_scallop.R
+#     Estilo común (tema, colores, nombres en español): scrapper/figuras/tema_tfm.R
+
+source(file.path(proyecto, "scrapper/figuras/tema_tfm.R"))
+suppressPackageStartupMessages(library(readr))
+lee <- function(...) read_csv(file.path(...), show_col_types = FALSE)
+sc <- bind_rows(lee(outbase, "resumen_A_subpoblaciones.csv") |> mutate(modelo = "A"),
+                lee(outbase, "resumen_B_subpoblaciones.csv") |> mutate(modelo = "B")) |>
+  mutate(tipo_es = nombres_tipo[tipo],
+         panel = factor(nombre_contraste(contraste), levels = orden_contrastes[-1]),
+         modelo = factor(modelo, c("A", "B"), c("Modelo del pipeline de referencia",
+                                               "Con la profundidad como covariable")),
+         sig = ifelse(fdr < 0.1, "FDR < 0,1", "FDR ≥ 0,1"))
+
+# Methods: <tipo>/fig_A_vs_B.png
+# 1. Efecto de la condición en cada subpoblación del tipo: modelo del pipeline de referencia (x)
+#    frente al mismo modelo con log10 UMIs del núcleo como covariable (y).
+# 2. Cada punto es una subpoblación; línea discontinua, y = x.
+for (tp in unique(sc$tipo)) {
+  d <- sc |> filter(tipo == tp) |>
+    select(panel, subpoblacion, modelo, estimate, fdr) |>
+    tidyr::pivot_wider(names_from = modelo, values_from = c(estimate, fdr))
+  names(d) <- c("panel", "subpoblacion", "eA", "eB", "fA", "fB")
+  g <- ggplot(d, aes(eA, eB)) +
+    geom_hline(yintercept = 0, colour = "grey88") + geom_vline(xintercept = 0, colour = "grey88") +
+    geom_abline(linetype = "dashed", colour = "grey55") +
+    geom_point(aes(colour = ifelse(fA < 0.1, "FDR < 0,1", "FDR ≥ 0,1")), size = 2.6) +
+    scale_colour_manual(values = c("FDR < 0,1" = "#B5543C", "FDR ≥ 0,1" = "grey60")) +
+    facet_wrap(~ panel) +
+    labs(x = "Efecto sin la profundidad (logit, pipeline de referencia)",
+         y = "Efecto con la profundidad como covariable",
+         caption = paste0(nombres_tipo[tp], ". Cada punto es una subpoblación; ruido Scallop, beta ordenada.")) +
+    tema_tfm
+  guardar_fig(g, file.path(outbase, tp), "fig_A_vs_B.png", 9, 5)
+}
+
+# Methods: fig_subpoblaciones_scallop.png
+# 1. Ruido Scallop por núcleo (tablas del pipeline de referencia, 51 donantes de Gazestani).
+# 2. Modelo beta ordenado por tipo: ruido ~ condición × subpoblación + sexo + edad + (1|donante) + (1|donante:subpoblación).
+# 3. Contraste frente a control en cada subpoblación (Wald, IC 95 %), BH dentro de cada contraste.
+# 4. Subpoblaciones con FDR < 0,1 en algún contraste; en gris, el mismo modelo con log10 UMIs del núcleo.
+sel <- sc |> filter(fdr < 0.1) |> distinct(tipo, subpoblacion)
+fs <- sc |> semi_join(sel, by = c("tipo", "subpoblacion"))
+orden <- fs |> filter(modelo == levels(modelo)[1], panel == levels(panel)[1]) |>
+  arrange(factor(tipo, levels = tipos_tfm), estimate) |>
+  mutate(e = paste0(tipo_es, " · ", subpoblacion)) |> pull(e)
+fs <- fs |> mutate(etq = factor(paste0(tipo_es, " · ", subpoblacion), levels = rev(orden)))
+write_csv(fs |> select(tipo, subpoblacion, contraste, modelo, nucleos, donantes_caso, donantes_ctrl,
+                       estimate, se, p, fdr),
+          file.path(outbase, "tabla_subpoblaciones_scallop.csv"))
+g <- ggplot(fs, aes(estimate, etq, colour = modelo)) +
+  geom_vline(xintercept = 0, linetype = "dashed", colour = "grey55") +
+  geom_linerange(aes(xmin = estimate - 1.96 * se, xmax = estimate + 1.96 * se),
+                 position = position_dodge(width = 0.6), linewidth = 0.7) +
+  geom_point(aes(shape = sig), position = position_dodge(width = 0.6), size = 2.4, fill = "white", stroke = 0.9) +
+  facet_wrap(~ panel, nrow = 1) +
+  scale_colour_manual(values = c("#1B2A3A", "#A0A8B0")) +
+  scale_shape_manual(values = c("FDR < 0,1" = 16, "FDR ≥ 0,1" = 21)) +
+  labs(x = "Efecto sobre el ruido Scallop (logit; positivo = más ruido que en controles)", y = NULL,
+       caption = "Gazestani et al. (2023). IC 95 %. Puntos rellenos: FDR < 0,1.") +
+  tema_tfm + guides(colour = guide_legend(nrow = 1), shape = guide_legend(nrow = 1))
+guardar_fig(g, outbase, "fig_subpoblaciones_scallop.png", 10, 0.4 * length(orden) + 2.2)
+
+# Methods: fig_resumen_tipos.png
+# 1. Para cada tipo celular y comparación, estadístico z del efecto (efecto / error estándar).
+# 2. Distancias: modelo con la profundidad igualada y la métrica estandarizada (cor_dist), scripts 06 (Lau) y 03 (Gazestani).
+# 3. Scallop: efecto del tipo como media de los contrastes de sus subpoblaciones (pipeline de referencia).
+# 4. Número en rojo: subpoblaciones con FDR < 0,1 (modelo con la profundidad como covariable).
+z_dist <- function(f, contraste_fijo = NA) {
+  if (!file.exists(f)) return(NULL)
+  d <- read.csv(f)
+  if (!"contraste" %in% names(d)) d$contraste <- contraste_fijo
+  d |> filter(metrica == "cor_dist") |>
+    transmute(tipo = nombres_tipo[celltype], comparacion = nombre_contraste(contraste),
+              analisis = "Distancias", z = efecto_de / ((ic_sup_de - ic_inf_de) / (2 * 1.96)), p,
+              cohorte = ifelse(is.na(contraste_fijo), "Gazestani", "Lau"))
+}
+rs <- bind_rows(
+  z_dist(file.path(proyecto, "results/05_ruido/Lau_32989152/submuestreo/05_modelo_submuestreo_z.csv"), "AD-Ctrl"),
+  z_dist(file.path(proyecto, "results/05_ruido/Gazestani_NPH/submuestreo/05_modelo_submuestreo_z.csv")),
+  lee(outbase, "resumen_A_tipo.csv") |>
+    transmute(tipo = nombres_tipo[tipo], comparacion = nombre_contraste(contraste),
+              analisis = "Scallop", z, p, cohorte = "Gazestani"))
+n_sub <- sc |> filter(modelo == levels(modelo)[2]) |>
+  group_by(tipo = tipo_es, comparacion = as.character(panel)) |>
+  summarise(n = sum(fdr < 0.1), .groups = "drop") |> mutate(analisis = "Scallop")
+rs <- rs |> left_join(n_sub, by = c("tipo", "comparacion", "analisis")) |>
+  mutate(columna = paste0(analisis, "\n", cohorte, " · ", sub(" frente a control", "", comparacion)),
+         columna = factor(columna, levels = unique(columna[order(analisis != "Distancias", cohorte != "Lau", comparacion)])),
+         tipo = factor(tipo, levels = rev(nombres_tipo)),
+         etq_n = ifelse(!is.na(n) & n > 0, paste0(n, " subpobl."), ""))
+g <- ggplot(rs, aes(columna, tipo)) +
+  geom_tile(fill = "grey97", colour = "white") +
+  geom_point(aes(fill = z, size = abs(z)), shape = 21, colour = "grey30") +
+  geom_point(data = filter(rs, p < 0.05), shape = 21, size = 9, colour = "#1B2A3A", stroke = 1.1, fill = NA) +
+  geom_text(aes(label = etq_n), nudge_y = -0.36, size = 3, colour = "#B5543C", fontface = "bold") +
+  scale_fill_gradient2(low = "#2166AC", mid = "white", high = "#B2182B", midpoint = 0,
+                       limits = c(-3, 3), oob = scales::squish, name = "z") +
+  scale_size_continuous(range = c(1.5, 8), limits = c(0, 3), guide = "none") +
+  labs(x = NULL, y = NULL,
+       caption = paste("Color: estadístico z del efecto frente a control (rojo, más ruido). Círculo negro: p < 0,05.",
+                       "En rojo, subpoblaciones con FDR < 0,1 (Scallop, con la profundidad como covariable).", sep = "\n")) +
+  tema_tfm + theme(legend.position = "right", legend.title = element_text(), panel.grid = element_blank())
+guardar_fig(g, outbase, "fig_resumen_tipos.png", 10, 5.5)
+# ==== FIN FIGURAS ====
+
 sessionInfo()

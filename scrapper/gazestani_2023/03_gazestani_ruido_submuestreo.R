@@ -180,40 +180,29 @@ if (file.exists(f02)) {
 
 
 
-# (6) FIGURAS (como en el script 06 de Lau)
+# ==== FIGURAS ====
+#     Solo leen las tablas que ha escrito este script. Para rehacerlas sin
+#     repetir el análisis: Rscript scrapper/figuras/solo_figuras.R scrapper/gazestani_2023/03_gazestani_ruido_submuestreo.R
+#     Estilo común (tema, colores, nombres en español): scrapper/figuras/tema_tfm.R
 
-library(ggplot2)
-f02_ruido <- file.path(proyecto, "results/05_ruido/Gazestani_NPH/01_ruido_por_donante_tipo.csv")
-if (file.exists(f02_ruido)) {
-  antes <- read.csv(f02_ruido)
-  antes <- antes[antes$celltype %in% levels(ruido$celltype), ]
-  rho_mediana <- function(d, x) median(sapply(split(d, d$celltype), function(g)
-    cor(g[[x]], g$cor_dist, method = "spearman")))
-  datos <- rbind(
-    data.frame(panel = sprintf("Profundidad como covariable (rho = %.2f)", rho_mediana(antes, "log10_umis")),
-               celltype = antes$celltype, x = antes$log10_umis, cor_dist = antes$cor_dist),
-    data.frame(panel = sprintf("Profundidad igualada por submuestreo (rho = %.2f)", rho_mediana(ruido, "log10_umis_original")),
-               celltype = ruido$celltype, x = ruido$log10_umis_original, cor_dist = ruido$cor_dist))
-  datos$panel <- factor(datos$panel, levels = unique(datos$panel))
-  g <- ggplot(datos, aes(x, cor_dist, colour = celltype)) +
-    geom_point(size = 1.2, alpha = 0.7) +
-    geom_smooth(method = "lm", se = FALSE, linewidth = 0.6, formula = y ~ x) +
-    facet_wrap(~ panel, scales = "free_y") +
-    labs(x = "Profundidad original (log10 UMIs)", y = "cor_dist (ruido)", colour = NULL) +
-    theme_classic(base_size = 11)
-  ggsave(file.path(outdir, "06_cor_dist_vs_profundidad.png"), g, width = 9, height = 4, dpi = 300, bg = "white")
-}
+source(file.path(proyecto, "scrapper/figuras/tema_tfm.R"))
+t_antes   <- read.csv(file.path(proyecto, "results/05_ruido/Gazestani_NPH/01_ruido_por_donante_tipo.csv"))
+t_despues <- read.csv(file.path(outdir, "01_ruido_submuestreo.csv"))
+t_z       <- read.csv(file.path(outdir, "05_modelo_submuestreo_z.csv"))
 
-g <- ggplot(contrastes_z, aes(efecto_de, celltype, colour = metrica)) +
-  annotate("rect", xmin = -1, xmax = 1, ymin = -Inf, ymax = Inf, fill = "grey92") +
-  annotate("rect", xmin = -0.5, xmax = 0.5, ymin = -Inf, ymax = Inf, fill = "grey82") +
-  geom_vline(xintercept = 0, linetype = "dashed", colour = "grey30") +
-  geom_pointrange(aes(xmin = ic_inf_de, xmax = ic_sup_de), position = position_dodge(width = 0.5)) +
-  facet_wrap(~ contraste) +
-  scale_y_discrete(limits = rev) +
-  scale_colour_manual(values = c(cor_dist = "#1f3a5f", euc_dist = "#c26a3d")) +
-  labs(x = "Efecto frente a control (DE dentro del tipo, IC 95 %)", y = NULL, colour = NULL) +
-  theme_classic(base_size = 11)
-ggsave(file.path(outdir, "07_efectos_submuestreo_z.png"), g, width = 9, height = 4, dpi = 300, bg = "white")
+# Methods: 06_cor_dist_vs_profundidad.png
+# 1. Izquierda: ruido de las cuentas originales frente a la profundidad mediana del grupo.
+# 2. Derecha: cuentas submuestreadas por binomial hasta el percentil 20 de UMIs del tipo; eje x, profundidad original.
+# 3. ρ: mediana entre tipos celulares de la correlación de Spearman.
+fig_profundidad(t_antes, outdir, "06_cor_dist_vs_profundidad.png", despues = t_despues)
+
+# Methods: 07_efectos_submuestreo_z.png
+# 1. Cuentas submuestreadas a la misma profundidad dentro de cada tipo celular.
+# 2. Métricas estandarizadas dentro de cada tipo, para leer el efecto en DE.
+# 3. Modelo mixto sin la profundidad como covariable, donante como efecto aleatorio; IC 95 %.
+# 4. Bandas: ±0,5 y ±1 DE.
+fig_efectos(t_z, outdir, "07_efectos_submuestreo_z.png", bandas = TRUE,
+            pie = "Profundidad igualada por submuestreo binomial. Bandas: ±0,5 y ±1 DE.")
+# ==== FIN FIGURAS ====
 
 sessionInfo()

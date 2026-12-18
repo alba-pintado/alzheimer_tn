@@ -309,45 +309,45 @@ write.csv(tost, file.path(outdir, "09_equivalencia_tost.csv"), row.names = FALSE
 
 
 
-# (10) FIGURAS (un punto por donante)
+# ==== FIGURAS ====
+#     Solo leen las tablas que ha escrito este script. Para rehacerlas sin
+#     repetir el análisis: Rscript scrapper/figuras/solo_figuras.R scrapper/gazestani_2023/02_gazestani_ruido_modelo_mixto.R
+#     Estilo común (tema, colores, nombres en español): scrapper/figuras/tema_tfm.R
 
-colores <- c(Ctrl = "#2a78d6", Abeta = "#eda100", AbetaTau = "#eb6834")
-for (m in metricas) {
-  g <- ggplot(ruido, aes(x = celltype, y = .data[[m]], colour = condition)) +
-    geom_boxplot(outlier.shape = NA, position = position_dodge(0.85)) +
-    geom_point(position = position_jitterdodge(jitter.width = 0.15, dodge.width = 0.85), size = 1.2) +
-    scale_colour_manual(values = colores) +
-    labs(x = NULL, y = m, colour = NULL, caption = "Cada punto es un donante.") +
-    theme_bw()
-  ggsave(file.path(outdir, paste0("10_", m, "_por_tipo.png")), g, width = 10, height = 4.5, dpi = 150)
-}
+source(file.path(proyecto, "scrapper/figuras/tema_tfm.R"))
+t_ruido   <- read.csv(file.path(outdir, "01_ruido_por_donante_tipo.csv"))
+t_modelo  <- read.csv(file.path(outdir, "03_modelo_mixto_vs_Ctrl.csv"))
+t_sin_uno <- read.csv(file.path(outdir, "07_dejando_un_donante_fuera.csv"))
+t_tost    <- read.csv(file.path(outdir, "09_equivalencia_tost.csv"))
 
-g <- ggplot(completo, aes(x = efecto_de, y = celltype, colour = contraste)) +
-  geom_vline(xintercept = 0, linetype = "dashed") +
-  geom_pointrange(aes(xmin = ic_inf_de, xmax = ic_sup_de), position = position_dodge(width = 0.5)) +
-  scale_colour_manual(values = c("Abeta-Ctrl" = "#eda100", "AbetaTau-Ctrl" = "#eb6834")) +
-  facet_wrap(~ metrica) +
-  labs(x = "Efecto frente a Ctrl (DE dentro del tipo, IC 95 %)", y = NULL, colour = NULL) +
-  theme_bw()
-ggsave(file.path(outdir, "11_efectos_vs_Ctrl.png"), g, width = 9, height = 4.5, dpi = 150)
+# Methods: 10_cor_dist_por_tipo.png, 10_euc_dist_por_tipo.png
+# 1. Ruido de cada donante y tipo celular: mediana de la métrica en ≤ 500 núcleos (3.000 genes variables).
+# 2. Cajas por condición; cada punto es un donante, que es la unidad de réplica.
+for (m in c("cor_dist", "euc_dist")) fig_por_tipo(t_ruido, m, outdir, paste0("10_", m, "_por_tipo.png"))
 
-g <- ggplot(ruido, aes(x = log10_umis, y = cor_dist, colour = celltype)) +
-  geom_point() +
-  labs(x = "Mediana de log10(UMIs) del grupo", y = "cor_dist", colour = NULL,
-       caption = "Cada punto es un donante x tipo celular.") +
-  theme_bw()
-ggsave(file.path(outdir, "12_cor_dist_vs_profundidad.png"), g, width = 7, height = 5, dpi = 150)
+# Methods: 11_efectos_vs_Ctrl.png
+# 1. Modelo mixto: métrica ~ tipo + tipo:condición + log10 UMIs (+ edad + sexo en Lau) + (1 | donante).
+# 2. Efecto de la condición frente a control en cada tipo celular, en DE de la métrica dentro del tipo, con IC 95 %.
+fig_efectos(t_modelo, outdir, "11_efectos_vs_Ctrl.png",
+            pie = "Modelo mixto con la profundidad como covariable y el donante como efecto aleatorio.")
 
-t05 <- tost[tost$delta_de == min(limites_equivalencia), ]
-g <- ggplot(t05, aes(x = efecto_de, y = celltype, colour = contraste)) +
-  annotate("rect", xmin = -0.5, xmax = 0.5, ymin = -Inf, ymax = Inf, fill = "#1baf7a", alpha = 0.12) +
-  geom_vline(xintercept = 0, linetype = "dashed") +
-  geom_pointrange(aes(xmin = ic90_inf_de, xmax = ic90_sup_de), position = position_dodge(width = 0.5)) +
-  scale_colour_manual(values = c("Abeta-Ctrl" = "#eda100", "AbetaTau-Ctrl" = "#eb6834")) +
-  facet_wrap(~ metrica) +
-  labs(x = "Efecto frente a Ctrl (DE, IC 90 %)", y = NULL, colour = NULL,
-       caption = "Zona verde: +/- 0.5 DE. Si el IC 90 % cae dentro, el efecto es menor de 0.5 DE (TOST).") +
-  theme_bw()
-ggsave(file.path(outdir, "13_equivalencia_tost.png"), g, width = 9, height = 4.5, dpi = 150)
+# Methods: 12_cor_dist_vs_profundidad.png
+# 1. Mediana de cor_dist frente a la mediana de log10 UMIs de cada donante × tipo celular.
+# 2. ρ: mediana entre tipos celulares de la correlación de Spearman.
+fig_profundidad(t_ruido, outdir, "12_cor_dist_vs_profundidad.png")
+
+# Methods: 14_dejando_un_donante_fuera.png
+# 1. El modelo se ajusta de nuevo quitando cada vez un donante; un punto gris por ajuste.
+# 2. Rombo: efecto con todos los donantes.
+fig_sin_uno(t_sin_uno, outdir, "14_dejando_un_donante_fuera.png")
+
+# Methods: 13_equivalencia_tost.png
+# 1. IC 90 % del efecto frente a control, en DE (equivale a dos tests unilaterales al 5 %, TOST).
+# 2. Bandas: márgenes de equivalencia de ±0,5 DE (oscura) y ±1 DE (clara).
+fig_efectos(subset(t_tost, delta_de == min(delta_de)), outdir, "13_equivalencia_tost.png",
+            inf = "ic90_inf_de", sup = "ic90_sup_de", bandas = TRUE,
+            xlab = "Efecto frente a control (DE dentro del tipo, IC 90 %)",
+            pie = "Bandas: ±0,5 y ±1 DE. Un intervalo dentro de la banda descarta efectos mayores que ese margen (TOST).")
+# ==== FIN FIGURAS ====
 
 sessionInfo()

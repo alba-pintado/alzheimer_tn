@@ -1,0 +1,44 @@
+
+===== 05_lau_ruido_modelo_mixto.R =====
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Lau_32989152/10_cor_dist_por_tipo.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Lau_32989152/10_euc_dist_por_tipo.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Lau_32989152/11_efectos_AD.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Lau_32989152/12_cor_dist_vs_profundidad.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Lau_32989152/13_dejando_un_donante_fuera.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Lau_32989152/14_equivalencia_tost.png 
+
+===== 06_lau_ruido_submuestreo.R =====
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Lau_32989152/submuestreo/06_cor_dist_vs_profundidad.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Lau_32989152/submuestreo/07_efectos_submuestreo_z.png 
+
+===== 07_lau_ruido_sin_decontx.R =====
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Lau_32989152/sin_decontx/10_cor_dist_por_tipo.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Lau_32989152/sin_decontx/10_euc_dist_por_tipo.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Lau_32989152/sin_decontx/11_efectos_AD.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Lau_32989152/sin_decontx/12_cor_dist_vs_profundidad.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Lau_32989152/sin_decontx/13_dejando_un_donante_fuera.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Lau_32989152/sin_decontx/14_equivalencia_tost.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Lau_32989152/sin_decontx/15_comparacion_con_decontx.png 
+
+===== 02_gazestani_ruido_modelo_mixto.R =====
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/10_cor_dist_por_tipo.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/10_euc_dist_por_tipo.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/11_efectos_vs_Ctrl.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/12_cor_dist_vs_profundidad.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/14_dejando_un_donante_fuera.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/13_equivalencia_tost.png 
+
+===== 03_gazestani_ruido_submuestreo.R =====
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/submuestreo/06_cor_dist_vs_profundidad.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/submuestreo/07_efectos_submuestreo_z.png 
+
+===== 04_gazestani_ruido_scallop.R =====
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/scallop/Astro/fig_A_vs_B.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/scallop/Endo/fig_A_vs_B.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/scallop/ExN/fig_A_vs_B.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/scallop/InN/fig_A_vs_B.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/scallop/MG/fig_A_vs_B.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/scallop/Oligo/fig_A_vs_B.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/scallop/OPC/fig_A_vs_B.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/scallop/fig_subpoblaciones_scallop.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/scallop/fig_resumen_tipos.png 
