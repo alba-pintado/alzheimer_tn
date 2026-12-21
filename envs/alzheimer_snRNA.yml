@@ -35,7 +35,6 @@ dependencies:
   - jupyter
   - r-patchwork
   - r-qs2
-  - snakemake[version='>=7.0']
   - r-essentials
   - r-pheatmap
   - r-base=4.4.2
