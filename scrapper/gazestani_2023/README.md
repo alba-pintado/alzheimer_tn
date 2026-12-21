@@ -1,6 +1,6 @@
 # Gazestani et al. 2023
 
-Gazestani et al. 2023, *Cell* 186:4438 (doi:10.1016/j.cell.2023.08.005).
+Gazestani et al. 2023, *Cell* 186:4438 ([doi:10.1016/j.cell.2023.08.005](https://doi.org/10.1016/j.cell.2023.08.005)).
 Single-nucleus RNA-seq of frontal cortex biopsies (Brodmann areas 8/9) from 52
 living patients with normal pressure hydrocephalus (NPH): 25 without pathology,
 19 with amyloid-β plaques (Aβ+) and 8 with plaques and tau (Aβ+Tau+), an early
@@ -8,78 +8,109 @@ and intermediate stage of Alzheimer's disease. Data: https://braincelldata.org/r
 (local copy: `data/organized_data/human/brain/snRNA/NPH/`, one
 `SingleCellExperiment` per cell type in `.qs` format).
 
-| Script | R | What it does |
+## Scripts
+
+| Script | Runs with | What it does |
 |---|---|---|
 | `00_gazestani_inspeccion.R` | conda `qsconv` (R 4.4) | Opens the microglia object and prints its matrices and metadata columns |
 | `01_gazestani_extraer.R` | conda `qsconv` (R 4.4) | Reads each cell type, keeps up to 500 nuclei per donor and saves counts + metadata as `.rds` |
-| `02_gazestani_ruido_modelo_mixto.R` | system R | Transcriptional noise and mixed model, Aβ+ and Aβ+Tau+ vs control |
+| `02_gazestani_ruido_modelo_mixto.R` | system R | Distance-based noise (`cor_dist`, `euc_dist`) and mixed model, Aβ+ and Aβ+Tau+ vs control, with robustness checks |
+| `03_gazestani_ruido_submuestreo.R` | system R | The same noise with sequencing depth matched by binomial downsampling |
+| `04_gazestani_ruido_scallop.R` | system R | Scallop noise per nucleus (tables of the reference pipeline `alba_tfm`): ordered beta model by subpopulation, the same model with depth as a covariate, and a donor-level model |
+| `05_gazestani_scallop_descriptivo.R` | system R | Donor-level description of the Scallop noise: share of noisy nuclei, variability of the noise and composition by subpopulation; UMAP figures |
+| `06a_gazestani_exportar_cuentas.R` | conda `qsconv` (R 4.4) | Exports the counts of the nuclei with Scallop noise (up to 120,000 per cell type) for the UMAP |
+| `06b_gazestani_umap.py` | Python (scanpy, harmonypy) | UMAP per cell type and for all types, with the same steps as the Scallop graph |
+
+Every R analysis script ends with a `# ==== FIGURAS ====` section that draws its
+figures from the tables it has written, in the common style of
+`scrapper/figuras/tema_tfm.R`. To redraw them without repeating the analysis:
+
+```bash
+Rscript scrapper/figuras/solo_figuras.R scrapper/gazestani_2023/05_gazestani_scallop_descriptivo.R
+```
 
 ## Why two R installations
 
 The `.qs` files can only be read with the `qs` package, which is archived and
-no longer compiles on R 4.6. Script 01 therefore runs with the R of the conda
-environment `qsconv` (R 4.4.3), which has `qs` but not `SingleCellExperiment`:
-the parts of each object are taken with `attr()` and saved as plain lists
-(`counts`, `meta`) that any R can read. Script 02 runs with the system R, the
-same as the Lau 2020 scripts.
+no longer compiles on R 4.6. Scripts 00, 01 and 06a therefore run with the R of
+the conda environment `qsconv` (R 4.4.3), which has `qs` but not
+`SingleCellExperiment`: the parts of each object are taken with `attr()` and
+saved as plain files that any R or Python can read. The other R scripts run
+with the system R, the same as the Lau 2020 scripts.
 
-## 1. Extraction
+The excitatory neurons (`ExN`, 2.3 GB compressed) cannot be read on a 31 GB
+laptop, because `qs` loads the whole object before any subsetting. They are
+missing from scripts 02, 03 and from the UMAP; the Scallop tables of the
+reference pipeline (04, 05) do include them.
+
+## 1. Extraction (01)
 
 - Donor from `anno_batch` (`NPH_1020`); condition from `status` (`Ctrl`,
   `Abeta`, `AbetaTau`), or from `dataset2` (`Abeta_1008`) when `status` is
   missing. The script checks that every donor has a single condition.
 - Up to 500 nuclei per donor and cell type, at random: the noise analysis never
-  uses more than 500 nuclei per group, so this does not change the result and
-  keeps memory low.
-- Cell types that are already extracted are skipped, so the script can be
-  relaunched after running out of memory.
-- The "Endo" class includes fibroblasts as well as endothelial cells (vascular
-  compartment).
+  uses more than 500 nuclei per group.
+- Cell types already extracted are skipped, so the script can be relaunched
+  after running out of memory.
+- The "Endo" class includes fibroblasts as well as endothelial cells.
 
-**Status (02-12-2026).** Six of the seven cell types are extracted (Astro, Endo,
-InN, MG, Oligo, OPC). ExN (2.3 GB compressed) does not fit in 31 GB of RAM:
-`qs` must load the whole object before subsampling. Pending: a subsampled ExN
-from the `alba_tfm` pipeline, or a larger swap.
+## 2. Distance-based noise (02, 03)
 
-## 2. Noise and mixed model
-
-Same analysis as `scrapper/lau_2020/05_lau_ruido_modelo_mixto.R`, with three
-groups. Two effects per cell type (Aβ+ − control and Aβ+Tau+ − control):
+Same analysis as `scrapper/lau_2020/05` and `06`, with three groups and two
+effects per cell type (Aβ+ − control and Aβ+Tau+ − control):
 
 1. Log-normalisation (centred size factors) and 3,000 HVGs blocking by donor
 2. `cor_dist` and `euc_dist` per nucleus; median per donor × cell type
-3. Metric correlation among metrics and with depth
-4. Mixed model `metric ~ celltype + celltype:condition + log10_umis (+ age, sex) + (1 | donor)`
-5. Convergence and singularity
-6. Permutation test between donors
-7. Power per contrast
-8. Influence of each donor (leave one out)
-9. Equivalence (TOST, ±0.5 and ±1 SD)
+3. Mixed model `metric ~ celltype + celltype:condition + log10_umis (+ age, sex) + (1 | donor)`
+4. Convergence, permutation test between donors, power, leave-one-donor-out
+   influence and equivalence (TOST, ±0.5 and ±1 SD)
+5. (03) Depth matched by binomial downsampling of the counts
 
-Outputs in `results/05_ruido/Gazestani_NPH/`, numbered as in Lau 2020.
+## 3. Scallop noise (04, 05)
 
-**Results (02-12-2026; six cell types without ExN, 52 donors, 309 donor × cell
-type groups; model adjusted for depth only, age and sex are not in the metadata).**
+The reference pipeline computes the Scallop noise of every nucleus on raw counts
+(Ibañez-Solé et al. 2022): for each cell type, a 15-neighbour graph on PCA
+corrected for donor with Harmony is re-clustered 30 times with 80 % of the
+nuclei at ten resolutions, and the noise is 1 − the frequency of the nucleus's
+most common cluster (0 = always the same cluster).
 
-| | Aβ+ vs control | Aβ+Tau+ vs control |
-|---|---|---|
-| Effect on `cor_dist` (SD) | −0.31 to +0.04 | −0.08 to +0.07 |
-| p (FDR), both metrics | ≥ 0.22 (≥ 0.56) | ≥ 0.46 (≥ 0.97) |
-| Minimum detectable effect (80 %) | ~0.88 SD | ~1.2 SD |
-| Equivalence, ±1 SD (TOST) | all effects | all effects |
+- **04.** Reproduces the reference model, an ordered beta mixed model (glmmTMB):
+  `noise ~ condition × subpopulation + sex + age + (1 | donor) + (1 | donor:subpopulation)`,
+  dispersion `~ condition`, Benjamini-Hochberg within each contrast. Then the
+  same model with the depth of each nucleus (log10 UMIs) as a covariate, and a
+  linear model on the mean noise per donor and cell type.
+- **05.** Everything summarised per donor (the unit of replication), with sex
+  and age as covariates and Benjamini-Hochberg within cell type and contrast:
+  (i) share of *noisy* nuclei, above the 90th percentile of the control nuclei
+  of their cell type (quasibinomial model); (ii) variability of the noise, log
+  SD between the nuclei of each donor (linear model); (iii) composition, share
+  of each subpopulation within its cell type and of neurons among all nuclei
+  (quasibinomial). Models that do not converge are not reported.
 
-- No difference in transcriptional noise in any cell type, for either stage.
-  Models converge and are not singular; the permutation test agrees
-  (FWER ≥ 0.70); leaving out one donor never changes significance.
-- `cor_dist` follows depth less than in Lau 2020 (rho = −0.72 vs −0.92).
-- Together with Lau 2020: no increase in noise in early (living biopsies) or
-  advanced (post mortem) AD; effects above ~1 SD are ruled out in both.
+## 4. UMAP (06a, 06b)
+
+The `.qs` objects have no stored UMAP. 06a exports the counts of the nuclei
+with Scallop noise; 06b computes the UMAP with the same steps as the Scallop
+graph of the reference pipeline (genes with ≥ 10 UMIs in ≥ 5 nuclei, without
+mitochondrial, ribosomal or haemoglobin genes; normalisation to 10,000 and
+log1p; 5,000 HVGs by donor; 50 PCs; Harmony by donor; 15 neighbours): one per
+cell type (up to 120,000 nuclei) and one for all types (up to 20,000 nuclei per
+type). Script 05 draws them with the mean Scallop noise per hexagon.
 
 ## Running it
 
 ```bash
-/home/vant/miniconda3/envs/qsconv/bin/Rscript scrapper/gazestani_2023/01_gazestani_extraer.R \
-  > scrapper/gazestani_2023/logs/log_01_gazestani_extraer.txt 2>&1
-Rscript scrapper/gazestani_2023/02_gazestani_ruido_modelo_mixto.R \
-  > scrapper/gazestani_2023/logs/log_02_gazestani_ruido.txt 2>&1
+QS=/home/vant/miniconda3/envs/qsconv/bin/Rscript
+L=scrapper/gazestani_2023/logs
+$QS scrapper/gazestani_2023/01_gazestani_extraer.R            > $L/log_01_gazestani_extraer.txt 2>&1
+Rscript scrapper/gazestani_2023/02_gazestani_ruido_modelo_mixto.R > $L/log_02_gazestani_ruido.txt 2>&1
+Rscript scrapper/gazestani_2023/03_gazestani_ruido_submuestreo.R  > $L/log_03_submuestreo.txt 2>&1
+Rscript scrapper/gazestani_2023/04_gazestani_ruido_scallop.R      > $L/log_04_scallop.txt 2>&1
+Rscript scrapper/gazestani_2023/05_gazestani_scallop_descriptivo.R > $L/log_05_descriptivo.txt 2>&1
+$QS scrapper/gazestani_2023/06a_gazestani_exportar_cuentas.R  > $L/log_06a_exportar.txt 2>&1
+python3 scrapper/gazestani_2023/06b_gazestani_umap.py         > $L/log_06b_umap.txt 2>&1
+Rscript scrapper/figuras/solo_figuras.R scrapper/gazestani_2023/05_gazestani_scallop_descriptivo.R
 ```
+
+Inputs for 04–06: the Scallop tables shared from the reference pipeline
+(`data/maxi_2026-12-16/`, not tracked).

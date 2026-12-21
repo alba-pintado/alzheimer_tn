@@ -1,0 +1,71 @@
+[13:28:10] Tipos exportados: Astro, Endo, InN, MG, OPC, Oligo
+[13:28:11] Astro: 63577 núcleos x 35028 genes; sin donante: 0
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:77: FutureWarning: The argument batch_key is deprecated and will be removed in the future. Use `batch` instead, e.g. `batch=A.obs['b']` for `batch_key='b'`.
+  sc.pp.highly_variable_genes(a, n_top_genes=5000, batch_key="donor")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:78: FutureWarning: The argument mask_var is deprecated and will be removed in the future. Use `mask` instead.
+  sc.pp.pca(a, n_comps=50, mask_var="highly_variable", random_state=SEED)
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:80: FutureWarning: The function harmony_integrate is deprecated and will be removed in the future. Import from sc.pp instead
+  sce.pp.harmony_integrate(a, key="donor", basis="X_pca", adjusted_basis="X_pca_harmony")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:81: FutureWarning: The argument use_rep is deprecated and will be removed in the future. Use `use` instead.
+  sc.pp.neighbors(a, use_rep="X_pca_harmony", random_state=SEED)
+[13:31:33] Astro_umap.csv escrito
+[13:31:33] Endo: 9294 núcleos x 32373 genes; sin donante: 0
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:77: FutureWarning: The argument batch_key is deprecated and will be removed in the future. Use `batch` instead, e.g. `batch=A.obs['b']` for `batch_key='b'`.
+  sc.pp.highly_variable_genes(a, n_top_genes=5000, batch_key="donor")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:78: FutureWarning: The argument mask_var is deprecated and will be removed in the future. Use `mask` instead.
+  sc.pp.pca(a, n_comps=50, mask_var="highly_variable", random_state=SEED)
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:80: FutureWarning: The function harmony_integrate is deprecated and will be removed in the future. Import from sc.pp instead
+  sce.pp.harmony_integrate(a, key="donor", basis="X_pca", adjusted_basis="X_pca_harmony")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:81: FutureWarning: The argument use_rep is deprecated and will be removed in the future. Use `use` instead.
+  sc.pp.neighbors(a, use_rep="X_pca_harmony", random_state=SEED)
+[13:31:44] Endo_umap.csv escrito
+[13:31:46] InN: 63370 núcleos x 35964 genes; sin donante: 0
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:77: FutureWarning: The argument batch_key is deprecated and will be removed in the future. Use `batch` instead, e.g. `batch=A.obs['b']` for `batch_key='b'`.
+  sc.pp.highly_variable_genes(a, n_top_genes=5000, batch_key="donor")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:78: FutureWarning: The argument mask_var is deprecated and will be removed in the future. Use `mask` instead.
+  sc.pp.pca(a, n_comps=50, mask_var="highly_variable", random_state=SEED)
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:80: FutureWarning: The function harmony_integrate is deprecated and will be removed in the future. Import from sc.pp instead
+  sce.pp.harmony_integrate(a, key="donor", basis="X_pca", adjusted_basis="X_pca_harmony")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:81: FutureWarning: The argument use_rep is deprecated and will be removed in the future. Use `use` instead.
+  sc.pp.neighbors(a, use_rep="X_pca_harmony", random_state=SEED)
+[13:32:59] InN_umap.csv escrito
+[13:33:00] MG: 63852 núcleos x 33441 genes; sin donante: 0
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:77: FutureWarning: The argument batch_key is deprecated and will be removed in the future. Use `batch` instead, e.g. `batch=A.obs['b']` for `batch_key='b'`.
+  sc.pp.highly_variable_genes(a, n_top_genes=5000, batch_key="donor")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:78: FutureWarning: The argument mask_var is deprecated and will be removed in the future. Use `mask` instead.
+  sc.pp.pca(a, n_comps=50, mask_var="highly_variable", random_state=SEED)
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:80: FutureWarning: The function harmony_integrate is deprecated and will be removed in the future. Import from sc.pp instead
+  sce.pp.harmony_integrate(a, key="donor", basis="X_pca", adjusted_basis="X_pca_harmony")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:81: FutureWarning: The argument use_rep is deprecated and will be removed in the future. Use `use` instead.
+  sc.pp.neighbors(a, use_rep="X_pca_harmony", random_state=SEED)
+[13:33:45] MG_umap.csv escrito
+[13:33:46] OPC: 36226 núcleos x 33761 genes; sin donante: 0
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:77: FutureWarning: The argument batch_key is deprecated and will be removed in the future. Use `batch` instead, e.g. `batch=A.obs['b']` for `batch_key='b'`.
+  sc.pp.highly_variable_genes(a, n_top_genes=5000, batch_key="donor")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:78: FutureWarning: The argument mask_var is deprecated and will be removed in the future. Use `mask` instead.
+  sc.pp.pca(a, n_comps=50, mask_var="highly_variable", random_state=SEED)
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:80: FutureWarning: The function harmony_integrate is deprecated and will be removed in the future. Import from sc.pp instead
+  sce.pp.harmony_integrate(a, key="donor", basis="X_pca", adjusted_basis="X_pca_harmony")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:81: FutureWarning: The argument use_rep is deprecated and will be removed in the future. Use `use` instead.
+  sc.pp.neighbors(a, use_rep="X_pca_harmony", random_state=SEED)
+[13:34:17] OPC_umap.csv escrito
+[13:34:19] Oligo: 120000 núcleos x 36394 genes; sin donante: 0
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:77: FutureWarning: The argument batch_key is deprecated and will be removed in the future. Use `batch` instead, e.g. `batch=A.obs['b']` for `batch_key='b'`.
+  sc.pp.highly_variable_genes(a, n_top_genes=5000, batch_key="donor")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:78: FutureWarning: The argument mask_var is deprecated and will be removed in the future. Use `mask` instead.
+  sc.pp.pca(a, n_comps=50, mask_var="highly_variable", random_state=SEED)
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:80: FutureWarning: The function harmony_integrate is deprecated and will be removed in the future. Import from sc.pp instead
+  sce.pp.harmony_integrate(a, key="donor", basis="X_pca", adjusted_basis="X_pca_harmony")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:81: FutureWarning: The argument use_rep is deprecated and will be removed in the future. Use `use` instead.
+  sc.pp.neighbors(a, use_rep="X_pca_harmony", random_state=SEED)
+[13:36:11] Oligo_umap.csv escrito
+[13:36:22] UMAP general: 109294 núcleos de 6 tipos, 31155 genes comunes
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:77: FutureWarning: The argument batch_key is deprecated and will be removed in the future. Use `batch` instead, e.g. `batch=A.obs['b']` for `batch_key='b'`.
+  sc.pp.highly_variable_genes(a, n_top_genes=5000, batch_key="donor")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:78: FutureWarning: The argument mask_var is deprecated and will be removed in the future. Use `mask` instead.
+  sc.pp.pca(a, n_comps=50, mask_var="highly_variable", random_state=SEED)
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:80: FutureWarning: The function harmony_integrate is deprecated and will be removed in the future. Import from sc.pp instead
+  sce.pp.harmony_integrate(a, key="donor", basis="X_pca", adjusted_basis="X_pca_harmony")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/gazestani_2023/06b_gazestani_umap.py:81: FutureWarning: The argument use_rep is deprecated and will be removed in the future. Use `use` instead.
+  sc.pp.neighbors(a, use_rep="X_pca_harmony", random_state=SEED)
+[13:38:20] todos_umap.csv escrito. Ahora: Rscript scrapper/figuras/solo_figuras.R scrapper/gazestani_2023/05_gazestani_scallop_descriptivo.R

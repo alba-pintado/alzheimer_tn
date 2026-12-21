@@ -1,0 +1,100 @@
+[12:24:33] Tipos: Astro, Endo, ExN, InN, MG, Oligo, OPC 
+# A tibble: 3 × 2
+  condition     n
+  <chr>     <int>
+1 Abeta        19
+2 AbetaTau      8
+3 Ctrl         24
+[12:24:35] Astro : 63577 núcleos; umbral P90 de controles = 0.305 ; ruidosos = 10.3 % 
+[12:24:35] Endo : 9294 núcleos; umbral P90 de controles = 0.2 ; ruidosos = 10.5 % 
+[12:24:35] ExN : 189973 núcleos; umbral P90 de controles = 0.338 ; ruidosos = 8.1 % 
+[12:24:35] InN : 63370 núcleos; umbral P90 de controles = 0.271 ; ruidosos = 10.2 % 
+[12:24:36] MG : 63852 núcleos; umbral P90 de controles = 0.402 ; ruidosos = 9.7 % 
+[12:24:36] Oligo : 349558 núcleos; umbral P90 de controles = 0.402 ; ruidosos = 9.8 % 
+[12:24:36] OPC : 36226 núcleos; umbral P90 de controles = 0.37 ; ruidosos = 10.4 % 
+Avisos:
+1: glm.fit: algorithm did not converge 
+2: glm.fit: algorithm did not converge 
+
+Umbral de núcleo ruidoso por tipo:
+   tipo cuantil    umbral nucleos   ruidosos
+1 Astro     0.9 0.3049388   63577 0.10289885
+2  Endo     0.9 0.1996608    9294 0.10501399
+3   ExN     0.9 0.3376479  189973 0.08103783
+4   InN     0.9 0.2714332   63370 0.10176740
+5    MG     0.9 0.4022811   63852 0.09720917
+6 Oligo     0.9 0.4020653  349558 0.09847865
+7   OPC     0.9 0.3695667   36226 0.10354442
+
+ mod_ruidosos : contrastes con FDR < 0,1
+# A tibble: 4 × 8
+  tipo  subpoblacion        donantes contraste     estimate    se       p    fdr
+  <chr> <chr>                  <dbl> <chr>            <dbl> <dbl>   <dbl>  <dbl>
+1 ExN   FEZF2_RP11-360K13.1       46 Abeta_vs_Ctrl   -0.748 0.224 0.00183 0.0329
+2 Oligo Oligo_BACE2_CD9           50 Abeta_vs_Ctrl    0.464 0.156 0.00482 0.0241
+3 Oligo Oligo_BACE2_CD9           50 AbetaTau_vs_…    0.488 0.224 0.0344  0.0861
+4 Oligo Oligo_GRIK2               51 AbetaTau_vs_…    0.365 0.139 0.0118  0.0588
+
+ mod_disp : contrastes con FDR < 0,1
+# A tibble: 2 × 8
+  tipo  subpoblacion donantes contraste     estimate    se       p    fdr
+  <chr> <chr>           <dbl> <chr>            <dbl> <dbl>   <dbl>  <dbl>
+1 InN   NDNF_NMBR          19 Abeta_vs_Ctrl   -0.549 0.149 0.00246 0.069 
+2 InN   PVALB_PEIZO2       44 Abeta_vs_Ctrl    0.192 0.065 0.00519 0.0727
+
+ mod_comp : contrastes con FDR < 0,1
+# A tibble: 4 × 8
+  tipo  subpoblacion         donantes contraste   estimate    se       p     fdr
+  <chr> <chr>                   <dbl> <chr>          <dbl> <dbl>   <dbl>   <dbl>
+1 Astro Astrocyte_HGF_CHI3L1       51 AbetaTau_v…    0.693 0.178 3.22e-4 0.00193
+2 ExN   FEZF2_PDLIM1               49 Abeta_vs_C…    0.45  0.137 2.01e-3 0.0361 
+3 MG    Microglia_GPNMB_LPL        51 AbetaTau_v…    0.948 0.233 1.79e-4 0.00232
+4 Oligo Oligo_BACE2_L3MBTL4        51 Abeta_vs_C…   -0.507 0.166 3.8 e-3 0.019  
+
+Proporción de neuronas sobre el total de núcleos:
+      tipo subpoblacion donantes fdr        contraste    estimate        se
+1 Neuronas        todas       51  NA    Abeta_vs_Ctrl  0.10998066 0.1888903
+2 Neuronas        todas       51  NA AbetaTau_vs_Ctrl -0.08449799 0.2701337
+         p
+1 0.563244
+2 0.755846
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/scallop/descriptivo/fig_heatmap_subpoblaciones.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/scallop/descriptivo/fig_violin_subpoblaciones.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/scallop/descriptivo/fig_ruidosos_dispersion_composicion.png 
+Figura guardada: ~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH/scallop/descriptivo/fig_neuronas.png 
+Sin coordenadas UMAP en ~/Documentos/proyectos/alzheimer_tn/data/maxi_2026-12-16/umap : se salta la figura UMAP.
+R version 4.6.1 (2026-06-24)
+Platform: x86_64-pc-linux-gnu
+Running under: Ubuntu 24.04.4 LTS
+
+Matrix products: default
+BLAS:   /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0 
+LAPACK: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0  LAPACK version 3.12.0
+
+locale:
+ [1] LC_CTYPE=es_ES.UTF-8       LC_NUMERIC=C              
+ [3] LC_TIME=es_ES.UTF-8        LC_COLLATE=es_ES.UTF-8    
+ [5] LC_MONETARY=es_ES.UTF-8    LC_MESSAGES=es_ES.UTF-8   
+ [7] LC_PAPER=es_ES.UTF-8       LC_NAME=C                 
+ [9] LC_ADDRESS=C               LC_TELEPHONE=C            
+[11] LC_MEASUREMENT=es_ES.UTF-8 LC_IDENTIFICATION=C       
+
+time zone: Europe/Madrid
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] ggplot2_4.0.3 tidyr_1.3.2   readr_2.2.0   dplyr_1.2.1  
+
+loaded via a namespace (and not attached):
+ [1] bit_4.6.0          gtable_0.3.6       compiler_4.6.1     crayon_1.5.3      
+ [5] tidyselect_1.2.1   parallel_4.6.1     systemfonts_1.3.2  scales_1.4.0      
+ [9] textshaping_1.0.5  R6_2.6.1           labeling_0.4.3     generics_0.1.4    
+[13] tibble_3.3.1       pillar_1.11.1      RColorBrewer_1.1-3 tzdb_0.5.0        
+[17] rlang_1.3.0        utf8_1.2.6         S7_0.2.2           bit64_4.8.6       
+[21] cli_3.6.6          withr_3.0.3        magrittr_2.0.5     grid_4.6.1        
+[25] vroom_1.7.1        hms_1.1.4          lifecycle_1.0.5    vctrs_0.7.3       
+[29] glue_1.8.1         farver_2.1.2       ragg_1.5.2         purrr_1.2.2       
+[33] tools_4.6.1        pkgconfig_2.0.3   

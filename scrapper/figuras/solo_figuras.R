@@ -21,7 +21,8 @@ todos <- c("scrapper/lau_2020/05_lau_ruido_modelo_mixto.R",
            "scrapper/lau_2020/07_lau_ruido_sin_decontx.R",
            "scrapper/gazestani_2023/02_gazestani_ruido_modelo_mixto.R",
            "scrapper/gazestani_2023/03_gazestani_ruido_submuestreo.R",
-           "scrapper/gazestani_2023/04_gazestani_ruido_scallop.R")
+           "scrapper/gazestani_2023/04_gazestani_ruido_scallop.R",
+           "scrapper/gazestani_2023/05_gazestani_scallop_descriptivo.R")
 if (!length(args)) stop("Indica un script de análisis o 'todos'.")
 scripts <- if (identical(args, "todos")) file.path(raiz, todos) else args
 

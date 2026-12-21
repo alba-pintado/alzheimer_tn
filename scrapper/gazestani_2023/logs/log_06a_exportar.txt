@@ -1,0 +1,28 @@
+
+==== Endo 13:26:31 
+23076 núcleos en el .qs; 9294 con ruido; 9294 en común
+Exportados 9294 núcleos x 32373 genes
+
+==== OPC 13:26:33 
+38277 núcleos en el .qs; 36226 con ruido; 36226 en común
+Exportados 36226 núcleos x 33761 genes
+
+==== MG 13:26:37 
+67513 núcleos en el .qs; 63852 con ruido; 63852 en común
+Exportados 63852 núcleos x 33441 genes
+
+==== Astro 13:26:41 
+82634 núcleos en el .qs; 63577 con ruido; 63577 en común
+Exportados 63577 núcleos x 35028 genes
+
+==== InN 13:26:49 
+85902 núcleos en el .qs; 63370 con ruido; 63370 en común
+Exportados 63370 núcleos x 35964 genes
+
+==== Oligo 13:27:00 
+424607 núcleos en el .qs; 349558 con ruido; 349558 en común
+Exportados 120000 núcleos x 36394 genes
+
+==== ExN 13:27:31 
+
+==== ExN 14:02:48 
