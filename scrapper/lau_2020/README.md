@@ -4,15 +4,15 @@ Lau et al. 2020, *PNAS* (doi:10.1073/pnas.2008762117). Single-nucleus RNA-seq
 of human prefrontal cortex from 21 donors (12 AD, 9 control), 179,392 nuclei.
 All 21 donors are kept; the final object has 137,303 annotated nuclei.
 
-| Script | English | Spanish |
-|---|---|---|
-| 1. Preprocessing | `01_lau_preprocessing.R` | `01_lau_preprocesado.R` |
-| 2. Analysis | `02_lau_analysis.R` | `02_lau_analisis.R` |
-| 3. UMAP diagnostic (exploratory) | — | `03_lau_diagnostico_umap.R` |
-| 4. Harmony test (exploratory) | — | `04_lau_harmony.R` |
-| 5. Transcriptional noise and mixed model | — | `05_lau_ruido_modelo_mixto.R` |
-| 6. Noise with depth matched by downsampling | — | `06_lau_ruido_submuestreo.R` |
-| 7. Noise without ambient RNA correction | — | `07_lau_ruido_sin_decontx.R` |
+| Script | File |
+|---|---|
+| 1. Preprocessing | `01_lau_preprocesado.R` |
+| 2. Analysis | `02_lau_analisis.R` |
+| 3. UMAP diagnostic (exploratory) | `03_lau_diagnostico_umap.R` |
+| 4. Harmony test (exploratory) | `04_lau_harmony.R` |
+| 5. Transcriptional noise and mixed model | `05_lau_ruido_modelo_mixto.R` |
+| 6. Noise with depth matched by downsampling | `06_lau_ruido_submuestreo.R` |
+| 7. Noise without ambient RNA correction | `07_lau_ruido_sin_decontx.R` |
 
 The analysis script reads the object saved by the preprocessing script, so they
 must be run in that order. Scripts 3 to 5 read the analysis object and do not

@@ -23,5 +23,10 @@ papers/
 notebooks/
 scripts/
 RaceID3_StemID2_package-master/
-decibel/decibel_repo/scrapper/memoria/
+decibel/
+scrapper/memoria/
 results/figuras_memoria/
+
+# Python caches and local run output
+__pycache__/
+nohup.out

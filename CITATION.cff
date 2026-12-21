@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "alzheimer_tn: transcriptional noise in Alzheimer's disease progression"
+abstract: >-
+  Code for the MSc thesis "Decoding molecular instability: transcriptional
+  noise in the context of Alzheimer's disease progression" (CBMSO, ISCIII):
+  single-nucleus RNA-seq preprocessing, transcriptional noise metrics and
+  mixed models in Lau et al. (2020) and Gazestani et al. (2023).
+authors:
+  - family-names: Pintado
+    given-names: Alba
+type: software
+license: MIT
+repository-code: "https://github.com/alba-pintado/alzheimer_tn"
+date-released: 2026-12-21
+keywords:
+  - Alzheimer's disease
+  - transcriptional noise
+  - single-nucleus RNA-seq
+  - Bioconductor

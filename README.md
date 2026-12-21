@@ -69,9 +69,14 @@ alzheimer_tn/
 ├── scanpy/lau_2020/               Python version (scanpy + statsmodels)
 │   ├── 01_analisis_lau.py         Harmony, Leiden, markers, PyDESeq2
 │   └── 02_ruido_submuestreo_lau.py  noise, depth matching and mixed model
-├── docs/                          workflow and figures shown here
-└── envs/                          conda environments
+├── docs/                          workflow figure shown here
+├── envs/                          conda environments
+├── CITATION.cff                   how to cite this repository
+└── LICENSE                        MIT
 ```
+
+Code comments, console messages and figure labels are in Spanish, the language
+of the thesis; the READMEs are in English.
 
 Each script folder has its own README with the steps and how to run it, and a
 `logs/` folder with the output of the last run. Every R analysis script ends with
@@ -178,4 +183,16 @@ Rscript scrapper/lau_2020/01_lau_preprocesado.R > log_preprocesado.txt 2>&1
 - Benjamini Y, Hochberg Y (1995). Controlling the false discovery rate: a practical and powerful approach to multiple testing. *J R Stat Soc B* 57:289–300. [doi:10.1111/j.2517-6161.1995.tb02031.x](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x)
 - Zimmerman KD, Espeland MA, Langefeld CD (2021). A practical solution to pseudoreplication bias in single-cell studies. *Nat Commun* 12:738. [doi:10.1038/s41467-021-21038-1](https://doi.org/10.1038/s41467-021-21038-1)
 - Phipson B, Smyth GK (2010). Permutation p-values should never be zero. *Stat Appl Genet Mol Biol* 9:39. [doi:10.2202/1544-6115.1585](https://doi.org/10.2202/1544-6115.1585)
-- DerSimonian R, Laird N (1986). Meta-analysis in clinical trials. *Control Clin Trials* 7:177–188. [doi:10.1016/0197-2456(86)90046-2](https://doi.org/10.1016/0197-2456(86)90046-2)
+- DerSimonian R, Laird N (1986). Meta-analysis in clinical trials. *Control Clin Trials* 7:177–188. [doi:10.1016/0197-2456(86)90046-2](https://doi.org/10.1016/0197-2456%2886%2990046-2)
+
+## How to cite
+
+Pintado A (2027). *Decoding molecular instability: transcriptional noise in the
+context of Alzheimer's disease progression*. MSc thesis, Centro de Biología
+Molecular Severo Ochoa (CBMSO) and Instituto de Salud Carlos III.
+Code: https://github.com/alba-pintado/alzheimer_tn (see `CITATION.cff`).
+
+## License
+
+Code released under the MIT License (see `LICENSE`). The datasets belong to
+their authors and are not redistributed here.
