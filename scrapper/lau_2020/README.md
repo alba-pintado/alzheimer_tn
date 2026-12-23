@@ -239,3 +239,18 @@ Outputs:
 - Zimmerman KD et al. (2021). A practical solution to pseudoreplication bias in single-cell studies. *Nat Commun* 12:738.
 - Phipson B, Smyth GK (2010). Permutation p-values should never be zero. *Stat Appl Genet Mol Biol* 9:39.
 - Lakens D (2017). Equivalence tests: a practical primer. *Soc Psychol Personal Sci* 8:355–362.
+### Ruido Scallop por subpoblación (07a–07c)
+
+Aplica a Lau 2020 el análisis de ruido por subpoblación hecho en Gazestani (paso 04).
+
+| Script | Qué hace | Entrada | Salida |
+|---|---|---|---|
+| `07a_lau_exportar_scallop.R` | Submuestrea hasta 300 núcleos por donante y tipo; añade sexo, edad, IPM y símbolos de genes desde el objeto original | `results/objects/lau_2020/lau_sce_final.rds`, `data/raw/Lau_32989152/Lau2020_sce.rds` | `data/lau_scallop/entrada/` |
+| `07b_lau_scallop.py` | Grafo por tipo (5.000 HVG por donante, PCA 50, Harmony, 15 vecinos), subpoblaciones con Leiden y ruido Scallop por núcleo | `data/lau_scallop/entrada/` | `data/lau_scallop/salida/` |
+| `07c_lau_scallop_modelo.R` | Beta ordenada (glmmTMB) por tipo, contrastes AD frente a control, FDR; figuras | `data/lau_scallop/salida/ruido_por_nucleo.csv` | `results/lau_2020/07_scallop/` |
+
+Scallop está reimplementado en `07b` (el paquete no se pudo instalar): agrupamiento de referencia, 30 reagrupaciones del 80 % de los núcleos en 10 resoluciones, emparejamiento húngaro y ruido = 1 − frecuencia de conservar el grupo.
+
+Entornos: R 4.6.1 (glmmTMB 1.1.15.2, emmeans 2.0.5, patchwork 1.3.2); Python con scanpy, harmonypy e igraph 1.0.0.
+
+Referencias: Ibañez-Solé et al. 2022 (https://doi.org/10.7554/eLife.80380); Kubinec 2023 (https://doi.org/10.1017/pan.2022.20); Brooks et al. 2017 (https://doi.org/10.32614/RJ-2017-066); Korsunsky et al. 2019 (https://doi.org/10.1038/s41592-019-0619-0); Traag et al. 2019 (https://doi.org/10.1038/s41598-019-41695-z).
