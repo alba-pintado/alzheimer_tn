@@ -31,3 +31,4 @@ results/figuras_memoria/
 __pycache__/
 nohup.out
 !scrapper/*/logs/log_*.txt
+!scrapper/*/logs/log_*.txt
