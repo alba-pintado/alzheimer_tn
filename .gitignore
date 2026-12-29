@@ -30,3 +30,4 @@ results/figuras_memoria/
 # Python caches and local run output
 __pycache__/
 nohup.out
+!scrapper/*/logs/log_*.txt
