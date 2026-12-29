@@ -1,0 +1,90 @@
+Dimensiones: 33538 143628 
+Assays: counts logcounts 
+Columnas de colData:
+[1] "donante"       "celltype"      "diag"          "cluster"      
+[5] "contaminacion" "cluster_tipo" 
+Cuentas usadas: counts 
+Columnas del objeto original:
+ [1] "sample"               "cell_id"              "barcode"             
+ [4] "gsm"                  "donor"                "condition"           
+ [7] "braak"                "plaque_score_cerad"   "hist_dx"             
+[10] "age"                  "sex"                  "pmi_h"               
+[13] "apoe"                 "celltype_compendium"  "cluster_compendium"  
+[16] "in_compendium"        "sum"                  "detected"            
+[19] "subsets_mito_percent"
+Donante: donor | covariables: sexo=sex, edad=age, pmi=pmi_h 
+                                   donante sexo edad   pmi
+GSM4775561_AD1_AAACCCAAGCTGAAAT-1      AD1    M   69  7.75
+GSM4775562_AD2_AAACCCAAGAGAATCT-1      AD2    M   71 14.00
+GSM4775563_AD4_AAACCCAAGCTGGCTC-1      AD4    F   72 11.50
+GSM4775564_AD5_AAACCCAAGAGGGTGG-1      AD5    M   85 58.00
+GSM4775565_AD6_AAACCCAAGACAAGCC-1      AD6    M   62 24.50
+GSM4775566_AD8_AAACCCAAGATGCTTC-1      AD8    M   69 12.00
+GSM4775567_AD9_AAACCCAAGACAGTCG-1      AD9    F   60 18.75
+GSM4775568_AD10_AAACCCAAGAAACCCG-1    AD10    M   95 27.00
+GSM4775569_AD13_AAACCCAAGATAGGGA-1    AD13    F   78 61.00
+GSM4775570_AD19_AAACCCACATCTTAGG-1    AD19    F   87 15.00
+GSM4775571_AD20_AAACCCAAGAATTCAG-1    AD20    M   84 13.75
+GSM4775572_AD21_AAACCCAAGCACAAAT-1    AD21    M   63 21.25
+GSM4775573_NC3_AAACCCAAGTGTGTTC-1      NC3    M   93 34.50
+GSM4775574_NC7_AAACCCAAGAACCCGA-1      NC7    M   90  5.50
+GSM4775575_NC11_AAACCCAAGCTTCATG-1    NC11    M   87 24.00
+GSM4775576_NC12_AAACCCAAGCGCCCAT-1    NC12    M   85 30.50
+GSM4775577_NC14_AAACCCAAGGAGAATG-1    NC14    F   74 39.50
+GSM4775578_NC15_AAACCCAAGCCTCATA-1    NC15    F   79 48.00
+GSM4775579_NC16_AAACCCAAGATAGGGA-1    NC16    M   89 54.50
+GSM4775580_NC17_AAACCCAAGCCATTCA-1    NC17    M   78 51.50
+GSM4775581_NC18_AAACCCAAGAGAAGGT-1    NC18    F   94 29.50
+Loading required namespace: scrapper
+Núcleos exportados: 37836 
+       
+          AD Ctrl
+  Astro 3210 2596
+  Endo   755  187
+  ExN   3600 2700
+  InN   3363 2700
+  MG    2558 1971
+  Oligo 3578 2700
+  OPC   2995 2562
+Columnas de rowData del original: ensembl_id symbol symbol_unique feature_type is_mito 
+Símbolos tomados de la columna: symbol 
+Genes con símbolo: 33538 de 33538 
+NULL
+Escrito en /home/vant/Documentos/proyectos/alzheimer_tn/data/lau_scallop/entrada 
+R version 4.6.1 (2026-06-24)
+Platform: x86_64-pc-linux-gnu
+Running under: Ubuntu 24.04.4 LTS
+
+Matrix products: default
+BLAS:   /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0 
+LAPACK: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0  LAPACK version 3.12.0
+
+locale:
+ [1] LC_CTYPE=es_ES.UTF-8       LC_NUMERIC=C              
+ [3] LC_TIME=es_ES.UTF-8        LC_COLLATE=es_ES.UTF-8    
+ [5] LC_MONETARY=es_ES.UTF-8    LC_MESSAGES=es_ES.UTF-8   
+ [7] LC_PAPER=es_ES.UTF-8       LC_NAME=C                 
+ [9] LC_ADDRESS=C               LC_TELEPHONE=C            
+[11] LC_MEASUREMENT=es_ES.UTF-8 LC_IDENTIFICATION=C       
+
+time zone: Europe/Madrid
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats4    stats     graphics  grDevices utils     datasets  methods  
+[8] base     
+
+other attached packages:
+ [1] Matrix_1.7-5                SingleCellExperiment_1.34.0
+ [3] SummarizedExperiment_1.42.0 Biobase_2.72.0             
+ [5] GenomicRanges_1.64.0        Seqinfo_1.2.0              
+ [7] IRanges_2.46.0              S4Vectors_0.50.3           
+ [9] BiocGenerics_0.58.1         generics_0.1.4             
+[11] MatrixGenerics_1.24.0       matrixStats_1.5.0          
+
+loaded via a namespace (and not attached):
+ [1] SparseArray_1.12.3  lattice_0.22-9      abind_1.4-8        
+ [4] scrapper_1.6.3      S4Arrays_1.12.1     parallel_4.6.1     
+ [7] XVector_0.52.0      grid_4.6.1          DelayedArray_0.38.2
+[10] compiler_4.6.1      beachmat_2.28.0     tools_4.6.1        
+[13] BiocNeighbors_2.6.0 Rcpp_1.1.2         

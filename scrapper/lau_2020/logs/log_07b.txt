@@ -1,0 +1,73 @@
+[15:33:36] 2361 núcleos sin tipo celular o condición: se excluyen
+[15:33:37] 35475 núcleos x 33538 genes
+[15:33:40] Astro: 5806 núcleos de 21 donantes
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:115: FutureWarning: The argument batch_key is deprecated and will be removed in the future. Use `batch` instead, e.g. `batch=A.obs['b']` for `batch_key='b'`.
+  sc.pp.highly_variable_genes(a, n_top_genes=5000, batch_key="donante")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:116: FutureWarning: The argument mask_var is deprecated and will be removed in the future. Use `mask` instead.
+  sc.pp.pca(a, n_comps=50, mask_var="highly_variable", random_state=SEED)
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:118: FutureWarning: The function harmony_integrate is deprecated and will be removed in the future. Import from sc.pp instead
+  sc.external.pp.harmony_integrate(a, "donante")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:119: FutureWarning: The argument use_rep is deprecated and will be removed in the future. Use `use` instead.
+  sc.pp.neighbors(a, n_neighbors=15, use_rep="X_pca_harmony", random_state=SEED)
+[15:33:59] Astro: 5 subpoblaciones, ruido medio 0.193
+[15:33:59] Endo: 942 núcleos de 13 donantes
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:115: FutureWarning: The argument batch_key is deprecated and will be removed in the future. Use `batch` instead, e.g. `batch=A.obs['b']` for `batch_key='b'`.
+  sc.pp.highly_variable_genes(a, n_top_genes=5000, batch_key="donante")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:116: FutureWarning: The argument mask_var is deprecated and will be removed in the future. Use `mask` instead.
+  sc.pp.pca(a, n_comps=50, mask_var="highly_variable", random_state=SEED)
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:118: FutureWarning: The function harmony_integrate is deprecated and will be removed in the future. Import from sc.pp instead
+  sc.external.pp.harmony_integrate(a, "donante")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:119: FutureWarning: The argument use_rep is deprecated and will be removed in the future. Use `use` instead.
+  sc.pp.neighbors(a, n_neighbors=15, use_rep="X_pca_harmony", random_state=SEED)
+[15:34:02] Endo: 11 subpoblaciones, ruido medio 0.092
+[15:34:02] ExN: 6300 núcleos de 21 donantes
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:115: FutureWarning: The argument batch_key is deprecated and will be removed in the future. Use `batch` instead, e.g. `batch=A.obs['b']` for `batch_key='b'`.
+  sc.pp.highly_variable_genes(a, n_top_genes=5000, batch_key="donante")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:116: FutureWarning: The argument mask_var is deprecated and will be removed in the future. Use `mask` instead.
+  sc.pp.pca(a, n_comps=50, mask_var="highly_variable", random_state=SEED)
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:118: FutureWarning: The function harmony_integrate is deprecated and will be removed in the future. Import from sc.pp instead
+  sc.external.pp.harmony_integrate(a, "donante")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:119: FutureWarning: The argument use_rep is deprecated and will be removed in the future. Use `use` instead.
+  sc.pp.neighbors(a, n_neighbors=15, use_rep="X_pca_harmony", random_state=SEED)
+[15:34:20] ExN: 15 subpoblaciones, ruido medio 0.111
+[15:34:20] InN: 6063 núcleos de 21 donantes
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:115: FutureWarning: The argument batch_key is deprecated and will be removed in the future. Use `batch` instead, e.g. `batch=A.obs['b']` for `batch_key='b'`.
+  sc.pp.highly_variable_genes(a, n_top_genes=5000, batch_key="donante")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:116: FutureWarning: The argument mask_var is deprecated and will be removed in the future. Use `mask` instead.
+  sc.pp.pca(a, n_comps=50, mask_var="highly_variable", random_state=SEED)
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:118: FutureWarning: The function harmony_integrate is deprecated and will be removed in the future. Import from sc.pp instead
+  sc.external.pp.harmony_integrate(a, "donante")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:119: FutureWarning: The argument use_rep is deprecated and will be removed in the future. Use `use` instead.
+  sc.pp.neighbors(a, n_neighbors=15, use_rep="X_pca_harmony", random_state=SEED)
+[15:34:37] InN: 16 subpoblaciones, ruido medio 0.075
+[15:34:37] MG: 4529 núcleos de 20 donantes
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:115: FutureWarning: The argument batch_key is deprecated and will be removed in the future. Use `batch` instead, e.g. `batch=A.obs['b']` for `batch_key='b'`.
+  sc.pp.highly_variable_genes(a, n_top_genes=5000, batch_key="donante")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:116: FutureWarning: The argument mask_var is deprecated and will be removed in the future. Use `mask` instead.
+  sc.pp.pca(a, n_comps=50, mask_var="highly_variable", random_state=SEED)
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:118: FutureWarning: The function harmony_integrate is deprecated and will be removed in the future. Import from sc.pp instead
+  sc.external.pp.harmony_integrate(a, "donante")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:119: FutureWarning: The argument use_rep is deprecated and will be removed in the future. Use `use` instead.
+  sc.pp.neighbors(a, n_neighbors=15, use_rep="X_pca_harmony", random_state=SEED)
+[15:34:49] MG: 8 subpoblaciones, ruido medio 0.152
+[15:34:49] OPC: 5557 núcleos de 21 donantes
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:115: FutureWarning: The argument batch_key is deprecated and will be removed in the future. Use `batch` instead, e.g. `batch=A.obs['b']` for `batch_key='b'`.
+  sc.pp.highly_variable_genes(a, n_top_genes=5000, batch_key="donante")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:116: FutureWarning: The argument mask_var is deprecated and will be removed in the future. Use `mask` instead.
+  sc.pp.pca(a, n_comps=50, mask_var="highly_variable", random_state=SEED)
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:118: FutureWarning: The function harmony_integrate is deprecated and will be removed in the future. Import from sc.pp instead
+  sc.external.pp.harmony_integrate(a, "donante")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:119: FutureWarning: The argument use_rep is deprecated and will be removed in the future. Use `use` instead.
+  sc.pp.neighbors(a, n_neighbors=15, use_rep="X_pca_harmony", random_state=SEED)
+[15:35:07] OPC: 5 subpoblaciones, ruido medio 0.146
+[15:35:07] Oligo: 6278 núcleos de 21 donantes
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:115: FutureWarning: The argument batch_key is deprecated and will be removed in the future. Use `batch` instead, e.g. `batch=A.obs['b']` for `batch_key='b'`.
+  sc.pp.highly_variable_genes(a, n_top_genes=5000, batch_key="donante")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:116: FutureWarning: The argument mask_var is deprecated and will be removed in the future. Use `mask` instead.
+  sc.pp.pca(a, n_comps=50, mask_var="highly_variable", random_state=SEED)
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:118: FutureWarning: The function harmony_integrate is deprecated and will be removed in the future. Import from sc.pp instead
+  sc.external.pp.harmony_integrate(a, "donante")
+/home/vant/Documentos/proyectos/alzheimer_tn/scrapper/lau_2020/07b_lau_scallop.py:119: FutureWarning: The argument use_rep is deprecated and will be removed in the future. Use `use` instead.
+  sc.pp.neighbors(a, n_neighbors=15, use_rep="X_pca_harmony", random_state=SEED)
+[15:35:25] Oligo: 6 subpoblaciones, ruido medio 0.194
+[15:35:25] escrito en /home/vant/Documentos/proyectos/alzheimer_tn/data/lau_scallop/salida
