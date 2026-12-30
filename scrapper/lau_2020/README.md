@@ -239,3 +239,31 @@ Outputs:
 - Zimmerman KD et al. (2021). A practical solution to pseudoreplication bias in single-cell studies. *Nat Commun* 12:738.
 - Phipson B, Smyth GK (2010). Permutation p-values should never be zero. *Stat Appl Genet Mol Biol* 9:39.
 - Lakens D (2017). Equivalence tests: a practical primer. *Soc Psychol Personal Sci* 8:355–362.
+- Traag VA et al. (2019). From Louvain to Leiden: guaranteeing well-connected communities. *Sci Rep* 9:5233.
+- Kubinec R (2023). Ordered beta regression. *Polit Anal* 31:519–536.
+- Brooks ME et al. (2017). glmmTMB. *R J* 9:378–400.
+
+## Scallop noise by subpopulation (07a–07c)
+
+The subpopulation analysis of Gazestani (`scrapper/gazestani_2023/04`) applied to Lau.
+
+| Script | What it does | Input | Output |
+|---|---|---|---|
+| `07a_lau_exportar_scallop.R` | Up to 300 nuclei per donor × cell type; adds sex, age, PMI and gene symbols from the original object | `results/objects/lau_2020/lau_sce_final.rds`, `data/raw/Lau_32989152/Lau2020_sce.rds` | `data/lau_scallop/entrada/` |
+| `07b_lau_scallop.py` | Graph per cell type (5,000 HVGs by donor, 50 PCs, Harmony, 15 neighbours), subpopulations with Leiden and Scallop noise per nucleus | `data/lau_scallop/entrada/` | `data/lau_scallop/salida/` |
+| `07c_lau_scallop_modelo.R` | Ordered beta model (glmmTMB) per cell type, AD vs control contrasts, FDR; figures | `data/lau_scallop/salida/ruido_por_nucleo.csv` | `results/lau_2020/07_scallop/` |
+
+Scallop is reimplemented in `07b` because the package could not be installed:
+reference Leiden clustering, 30 re-clusterings of 80 % of the nuclei at ten
+resolutions, Hungarian matching and noise = 1 − frequency of keeping the
+reference cluster. The same implementation is validated against the reference
+pipeline in `scrapper/gazestani_2023/08a–08b`.
+
+Environments: R 4.6.1 (glmmTMB 1.1.15.2, emmeans 2.0.5, patchwork 1.3.2);
+Python with scanpy, harmonypy and igraph 1.0.0.
+
+```bash
+Rscript scrapper/lau_2020/07a_lau_exportar_scallop.R > scrapper/lau_2020/logs/log_07a.txt 2>&1
+python3 scrapper/lau_2020/07b_lau_scallop.py         > scrapper/lau_2020/logs/log_07b.txt 2>&1
+Rscript scrapper/lau_2020/07c_lau_scallop_modelo.R   > scrapper/lau_2020/logs/log_07c.txt 2>&1
+```

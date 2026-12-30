@@ -1,0 +1,1 @@
+Observado: 6 | permutaciones: 200 | media bajo el azar: 7.02 | percentil 95: 14.05 | p = 0.627 

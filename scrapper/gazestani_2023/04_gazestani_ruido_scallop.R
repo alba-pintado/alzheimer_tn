@@ -44,6 +44,8 @@
 # Uso
 #   Rscript 04_gazestani_ruido_scallop.R            # los 7 tipos, en orden
 #   Rscript 04_gazestani_ruido_scallop.R MG         # un tipo
+#   RUIDO_PROPIO=1 Rscript 04_gazestani_ruido_scallop.R   # con el ruido de 08a (scallop_propio/)
+#   RUIDO_PROPIO=1 PERMUTAR=7 Rscript ...                 # una permutación (la usa 09b)
 #   Los tipos grandes (ExN, Oligo) pueden tardar bastante: mejor uno por vez.
 #
 # Paquetes: glmmTMB (>= 1.1.7, familia ordbeta), dplyr, readr, tidyr, ggplot2.
@@ -60,7 +62,18 @@ set.seed(1234)
 
 proyecto <- "~/Documentos/proyectos/alzheimer_tn"
 entrada  <- file.path(proyecto, "data/maxi_2026-12-16")
-outbase  <- file.path(proyecto, "results/05_ruido/Gazestani_NPH/scallop")
+# Con RUIDO_PROPIO=1 se usa el ruido recalculado por 08a (scallop_propio/) en
+# lugar del de las tablas del pipeline de referencia, y los resultados van a scallop_propio/.
+propio   <- Sys.getenv("RUIDO_PROPIO") == "1"
+outbase  <- file.path(proyecto, "results/05_ruido/Gazestani_NPH",
+                      if (propio) "scallop_propio" else "scallop")
+# Con PERMUTAR=<semilla> se barajan las condiciones entre donantes (cada donante
+# conserva sexo, edad y todos sus núcleos), solo se ajusta el modelo A y los
+# resultados van a scallop_perm/<semilla>/. Lo usa 09b_permutacion_modelo.sh.
+permutar <- Sys.getenv("PERMUTAR")
+if (nzchar(permutar)) {
+  outbase <- file.path(proyecto, if (propio) "results/05_ruido/Gazestani_NPH/scallop_perm" else "results/05_ruido/Gazestani_NPH/scallop_perm_referencia", permutar)
+}
 dir.create(outbase, recursive = TRUE, showWarnings = FALSE)
 msg <- function(...) cat(format(Sys.time(), "[%H:%M:%S]"), ..., "\n")
 
@@ -165,7 +178,10 @@ analizar_tipo <- function(tipo) {
   t0 <- Sys.time()
   msg("=====", tipo, "=====")
 
-  ruido <- read_csv(file.path(entrada, "05_scallop_noise", paste0(tipo, "_cells.csv")),
+  fichero <- if (propio) file.path(entrada, "scallop_propio", paste0(tipo, "_ruido_propio.csv")) else
+    file.path(entrada, "05_scallop_noise", paste0(tipo, "_cells.csv"))
+  if (!file.exists(fichero)) { msg("No existe", fichero, "; se salta", tipo); return(invisible(NULL)) }
+  ruido <- read_csv(fichero,
                     show_col_types = FALSE, col_select = c(cell_id, scallop_noise),
                     col_types = cols(cell_id = "c", scallop_noise = "d"))
   df <- inner_join(obs, ruido, by = "cell_id")
@@ -177,6 +193,14 @@ analizar_tipo <- function(tipo) {
   # Covariables por donante, como en el paso 06 (edad estandarizada entre donantes)
   donantes <- df |> distinct(donor, condition, sex, age)
   stopifnot(!anyDuplicated(donantes$donor))
+  if (nzchar(permutar)) {
+    # Misma permutación en todos los tipos: se ordena por donante y se baraja con la semilla
+    todos <- obs |> distinct(donor, condition) |> filter(condition %in% condiciones) |> arrange(donor)
+    set.seed(as.integer(permutar))
+    todos$condition <- sample(todos$condition)
+    donantes$condition <- todos$condition[match(donantes$donor, todos$donor)]
+    df$condition <- todos$condition[match(df$donor, todos$donor)]
+  }
   donantes <- donantes |> mutate(condition_f = factor(condition, levels = condiciones),
                                  sex_f = factor(sex), age_z = (age - mean(age)) / sd(age))
 
@@ -217,7 +241,7 @@ analizar_tipo <- function(tipo) {
   # (3c) Modelo A (Maxi) y modelo B (+ profundidad)
   diag <- list()
   res <- list()
-  for (m in c("A", "B")) {
+  for (m in if (nzchar(permutar)) "A" else c("A", "B")) {
     extra <- if (m == "B") "log10_umis_z" else character()
     t1 <- Sys.time()
     a <- ajustar(dm, subs, extra)
@@ -237,6 +261,8 @@ analizar_tipo <- function(tipo) {
         "| subpoblaciones FDR < 0,1:", sum(cx$sub$fdr < 0.1))
   }
   write_csv(bind_rows(diag), file.path(outdir, "diagnostico.csv"))
+
+  if (nzchar(permutar)) return(invisible(NULL))
 
   # (3d) Modelo C: por donante (media del ruido), como en nuestros scripts
   dc <- por_donante |> mutate(condition_f = factor(condition, levels = condiciones),
@@ -289,6 +315,8 @@ if (!is.null(sigA) && !is.null(sigB)) {
 cat("\nEfecto por tipo celular (modelo A):\n"); print(leer("A_tipo.csv"))
 cat("\nModelo por donante (C):\n"); print(leer("C_donante.csv"))
 cat("\nProfundidad:\n"); print(leer("profundidad.csv"))
+if (nzchar(permutar)) quit(save = "no")   # las permutaciones no necesitan figuras
+
 # ==== FIGURAS ====
 #     Solo leen las tablas que ha escrito este script. Para rehacerlas sin
 #     repetir el análisis: Rscript scrapper/figuras/solo_figuras.R scrapper/gazestani_2023/04_gazestani_ruido_scallop.R

@@ -20,6 +20,12 @@ and intermediate stage of Alzheimer's disease. Data: https://braincelldata.org/r
 | `05_gazestani_scallop_descriptivo.R` | system R | Donor-level description of the Scallop noise: share of noisy nuclei, variability of the noise and composition by subpopulation; UMAP figures |
 | `06a_gazestani_exportar_cuentas.R` | conda `qsconv` (R 4.4) | Exports the counts of the nuclei with Scallop noise (up to 120,000 per cell type) for the UMAP |
 | `06b_gazestani_umap.py` | Python (scanpy, harmonypy) | UMAP per cell type and for all types, with the same steps as the Scallop graph |
+| `08a_gazestani_scallop_propio.py` | Python (scanpy, harmonypy, igraph) | Recomputes the Scallop noise per nucleus with my own implementation (up to 30,000 nuclei per cell type) |
+| `08b_gazestani_comparar_scallop.R` | system R | Compares my Scallop noise and model with the reference ones (per nucleus and per subpopulation) |
+| `09_gazestani_permutacion_scallop.R` | system R | Permutation test on the mean noise per donor and subpopulation (fast, but too conservative) |
+| `09b_permutacion_modelo.sh` | bash + system R | Permutation test with the same per-nucleus model: 200 shuffles of the condition between donors (runs 04 with `PERMUTAR`) |
+| `09c_resumen_permutacion.R` | system R | Number of contrasts with FDR < 0.1 under permutation vs observed |
+| `09d_permutacion_por_contraste.R` | system R | Permutation p-value of each contrast, and family-wise p-value from the maximum \|z\| |
 
 Every R analysis script ends with a `# ==== FIGURAS ====` section that draws its
 figures from the tables it has written, in the common style of
@@ -27,6 +33,13 @@ figures from the tables it has written, in the common style of
 
 ```bash
 Rscript scrapper/figuras/solo_figuras.R scrapper/gazestani_2023/05_gazestani_scallop_descriptivo.R
+python3 scrapper/gazestani_2023/08a_gazestani_scallop_propio.py > $L/log_08a.txt 2>&1
+RUIDO_PROPIO=1 Rscript scrapper/gazestani_2023/04_gazestani_ruido_scallop.R > $L/log_04_propio.txt 2>&1
+Rscript scrapper/gazestani_2023/08b_gazestani_comparar_scallop.R  > $L/log_08b.txt 2>&1
+Rscript scrapper/gazestani_2023/09_gazestani_permutacion_scallop.R > $L/log_09.txt 2>&1
+bash scrapper/gazestani_2023/09b_permutacion_modelo.sh 200        > $L/log_09b.txt 2>&1   # ~2 h
+Rscript scrapper/gazestani_2023/09c_resumen_permutacion.R         > $L/log_09c.txt 2>&1
+Rscript scrapper/gazestani_2023/09d_permutacion_por_contraste.R   > $L/log_09d.txt 2>&1
 ```
 
 ## Why two R installations
@@ -40,8 +53,8 @@ with the system R, the same as the Lau 2020 scripts.
 
 The excitatory neurons (`ExN`, 2.3 GB compressed) cannot be read on a 31 GB
 laptop, because `qs` loads the whole object before any subsetting. They are
-missing from scripts 02, 03 and from the UMAP; the Scallop tables of the
-reference pipeline (04, 05) do include them.
+missing from scripts 02, 03, the UMAP and the validation (08–09); the Scallop
+tables of the reference pipeline (04, 05) do include them.
 
 ## 1. Extraction (01)
 
@@ -97,6 +110,25 @@ log1p; 5,000 HVGs by donor; 50 PCs; Harmony by donor; 15 neighbours): one per
 cell type (up to 120,000 nuclei) and one for all types (up to 20,000 nuclei per
 type). Script 05 draws them with the mean Scallop noise per hexagon.
 
+## 5. Validation of the subpopulation model (08–09)
+
+- **08a / 08b. Own Scallop.** The noise of every nucleus is recomputed with the
+  implementation of `scrapper/lau_2020/07b` (reference Leiden clustering; 30
+  re-clusterings of 80 % of the nuclei at ten resolutions; Hungarian matching of
+  clusters; noise = 1 − frequency of keeping the reference cluster), on the same
+  graph as 06b, with up to 30,000 nuclei per cell type. Script 04 is then run
+  with `RUIDO_PROPIO=1`, and 08b compares both noises and both sets of effects.
+- **09. Permutation on donor means.** Mean noise per donor and subpopulation,
+  linear model per subpopulation, conditions shuffled 1,000 times between donors.
+  Averaging removes the within-donor distribution, so this version is too
+  conservative to be a useful test.
+- **09b–09d. Permutation with the per-nucleus model.** The conditions are shuffled
+  between donors (each donor keeps its sex, age and nuclei), the ordered beta model
+  of 04 is refitted 200 times on the own noise, and the observed number of
+  contrasts with FDR < 0.1, the \|z\| of each contrast and the maximum \|z\| per
+  permutation (Westfall and Young 1993) are compared with the null distribution.
+  p = (1 + b) / (1 + m) (Phipson and Smyth 2010).
+
 ## Running it
 
 ```bash
@@ -110,7 +142,39 @@ Rscript scrapper/gazestani_2023/05_gazestani_scallop_descriptivo.R > $L/log_05_d
 $QS scrapper/gazestani_2023/06a_gazestani_exportar_cuentas.R  > $L/log_06a_exportar.txt 2>&1
 python3 scrapper/gazestani_2023/06b_gazestani_umap.py         > $L/log_06b_umap.txt 2>&1
 Rscript scrapper/figuras/solo_figuras.R scrapper/gazestani_2023/05_gazestani_scallop_descriptivo.R
+python3 scrapper/gazestani_2023/08a_gazestani_scallop_propio.py > $L/log_08a.txt 2>&1
+RUIDO_PROPIO=1 Rscript scrapper/gazestani_2023/04_gazestani_ruido_scallop.R > $L/log_04_propio.txt 2>&1
+Rscript scrapper/gazestani_2023/08b_gazestani_comparar_scallop.R  > $L/log_08b.txt 2>&1
+Rscript scrapper/gazestani_2023/09_gazestani_permutacion_scallop.R > $L/log_09.txt 2>&1
+bash scrapper/gazestani_2023/09b_permutacion_modelo.sh 200        > $L/log_09b.txt 2>&1   # ~2 h
+Rscript scrapper/gazestani_2023/09c_resumen_permutacion.R         > $L/log_09c.txt 2>&1
+Rscript scrapper/gazestani_2023/09d_permutacion_por_contraste.R   > $L/log_09d.txt 2>&1
 ```
 
 Inputs for 04–06: the Scallop tables shared from the reference pipeline
 (`data/maxi_2026-12-16/`, not tracked).
+
+### Permutation with the original Scallop noise
+
+To check that the result does not depend on the reimplementation (08a), the permutation was repeated with the reference Scallop noise, all cell types included (ExN too):
+
+```bash
+# 200 permutations, output in results/.../scallop_perm_referencia/<seed>/
+for s in $(seq 1 200); do PERMUTAR=$s Rscript 04_gazestani_ruido_scallop.R; done
+RUIDO_REFERENCIA=1 Rscript 09c_resumen_permutacion.R
+RUIDO_REFERENCIA=1 Rscript 09d_permutacion_por_contraste.R
+```
+
+Without `RUIDO_REFERENCIA`, 09c and 09d read the own noise (`scallop_propio/`, `scallop_perm/`) as before. Both noises give the same conclusion: the number of contrasts with FDR < 0.1 is what chance produces, and none survives the max-|z| correction.
+
+## References
+
+- Gazestani V et al. (2023). Early Alzheimer's disease pathology in human cortex involves transient cell states. *Cell* 186:4438–4453. [doi:10.1016/j.cell.2023.08.005](https://doi.org/10.1016/j.cell.2023.08.005)
+- Ibañez-Solé O et al. (2022). Lack of evidence for increased transcriptional noise in aged tissues. *eLife* 11:e80380. [doi:10.7554/eLife.80380](https://doi.org/10.7554/eLife.80380)
+- Kubinec R (2023). Ordered beta regression. *Polit Anal* 31:519–536. [doi:10.1017/pan.2022.20](https://doi.org/10.1017/pan.2022.20)
+- Brooks ME et al. (2017). glmmTMB. *R J* 9:378–400. [doi:10.32614/RJ-2017-066](https://doi.org/10.32614/RJ-2017-066)
+- Korsunsky I et al. (2019). Harmony. *Nat Methods* 16:1289–1296. [doi:10.1038/s41592-019-0619-0](https://doi.org/10.1038/s41592-019-0619-0)
+- Traag VA, Waltman L, van Eck NJ (2019). From Louvain to Leiden. *Sci Rep* 9:5233. [doi:10.1038/s41598-019-41695-z](https://doi.org/10.1038/s41598-019-41695-z)
+- Phipson B, Smyth GK (2010). Permutation p-values should never be zero. *Stat Appl Genet Mol Biol* 9:39. [doi:10.2202/1544-6115.1585](https://doi.org/10.2202/1544-6115.1585)
+- Westfall PH, Young SS (1993). *Resampling-based multiple testing*. Wiley.
+- Zimmerman KD et al. (2021). A practical solution to pseudoreplication bias in single-cell studies. *Nat Commun* 12:738. [doi:10.1038/s41467-021-21038-1](https://doi.org/10.1038/s41467-021-21038-1)

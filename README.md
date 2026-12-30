@@ -44,12 +44,14 @@ this order:
 3. **Transcriptional noise.** Distance to the mean profile of each donor ×
    cell type (`cor_dist`, `euc_dist`, as in DECIBEL), mixed models with the
    donor as a random effect, robustness checks, depth matching and the same
-   analysis without decontX (scripts 05–07).
+   analysis without decontX (scripts 05–07), and the Scallop noise by
+   subpopulation (07a–07c).
 
 **Gazestani et al. 2023.** Early and intermediate stages in living patients.
 The same distance-based noise (scripts 01–03), and the Scallop noise per nucleus
 of the reference pipeline `alba_tfm`, modelled by subpopulation and described
-per donor, with UMAPs (scripts 04–06).
+per donor, with UMAPs (scripts 04–06); the Scallop noise recomputed with my own
+implementation and a permutation test of the subpopulation model (scripts 08–09).
 
 See the README in each folder for details.
 
@@ -60,10 +62,11 @@ alzheimer_tn/
 ├── scrapper/                      R / Bioconductor (main analysis)
 │   ├── lau_2020/                  01 preprocessing → 02 analysis → 03–04 UMAP/Harmony checks
 │   │                              05 noise + mixed model → 06 depth-matched noise
-│   │                              → 07 noise without decontX
+│   │                              → 07 noise without decontX → 07a–07c Scallop by subpopulation
 │   ├── gazestani_2023/            00 inspection → 01 extraction → 02 noise + mixed model
 │   │                              → 03 depth-matched noise → 04 Scallop noise by subpopulation
 │   │                              → 05 donor-level description → 06a/06b UMAP
+│   │                              → 08a/08b own Scallop → 09–09d permutation tests
 │   ├── figuras/                   common figure style (tema_tfm.R) and solo_figuras.R
 │   └── grubman_2019/              exploratory
 ├── scanpy/lau_2020/               Python version (scanpy + statsmodels)
@@ -94,10 +97,15 @@ repeating the analysis.
 | Gazestani: distance-based noise | `scrapper/gazestani_2023/01–03` | — |
 | Gazestani: Scallop noise by subpopulation | `04_gazestani_ruido_scallop.R`, `05_gazestani_scallop_descriptivo.R` | — |
 | Gazestani: UMAP | `06a_gazestani_exportar_cuentas.R` | `06b_gazestani_umap.py` |
+| Lau: Scallop noise by subpopulation | `scrapper/lau_2020/07a`, `07c` | `07b_lau_scallop.py` |
+| Gazestani: own Scallop and permutation test | `08b`, `09`, `09b`–`09d` | `08a_gazestani_scallop_propio.py` |
 
 ## Branches
 
 - `main`: the analysis above.
+- `scallop-lau`: Scallop noise by subpopulation in Lau (07a–07c).
+- `scallop-validacion`: own Scallop in Gazestani and permutation tests (08–09);
+  includes `scallop-lau`.
 - `inferencia-ruido`: steps 11 (permutation, power, convergence, metric
   selection, donor influence, equivalence) and 12 (cross-dataset
   meta-analysis) adapted to the supervisors' pipeline `alba_tfm`, kept apart
@@ -111,17 +119,17 @@ RNA, Harmony, pseudobulk DE, noise metrics and a mixed model of noise). This
 repository holds my own implementation of the analysis, used to develop and test
 the statistics, and the adaptation of steps 11–12 in the branch above.
 
-## Current status (21-12-2026)
+## Current status (29-12-2026)
 
 - Lau and Gazestani processed end to end with my pipeline (Gazestani without
   excitatory neurons, which do not fit in memory on a laptop).
 - Noise metrics, mixed models and robustness checks (permutation, power,
   leave-one-donor-out, equivalence, depth matching, analysis without decontX)
   implemented and run.
-- Scallop noise of the reference pipeline reproduced for Gazestani, checked for
-  depth, described per donor (noisy nuclei, variability, composition) and shown
-  on UMAPs.
-- Next: Scallop noise for Lau, and R vs Python comparison.
+- Scallop noise by subpopulation: reference model reproduced for Gazestani,
+  described per donor and shown on UMAPs; applied to Lau (07a–07c); recomputed
+  with my own implementation and checked with a permutation test of the
+  per-nucleus model (08–09).
 
 ## Requirements
 
@@ -131,7 +139,7 @@ the statistics, and the adaptation of steps 11–12 in the branch above.
   `tidyr`, `readr`, `lme4`, `lmerTest` and `glmmTMB` (≥ 1.1.7, ordered beta
   family) from CRAN; `qs` in a separate R 4.4 environment to read the Gazestani objects.
 - Python ≥ 3.10 with `scanpy`, `anndata`, `h5py`, `harmonypy`, `leidenalg`,
-  `pydeseq2` and `statsmodels` (see `envs/`). DECIBEL is not on pip: clone it
+  `pydeseq2`, `statsmodels` and `igraph` (see `envs/`). DECIBEL is not on pip: clone it
   into `decibel/decibel_repo` (`git clone https://gitlab.com/olgaibanez/decibel.git decibel/decibel_repo`).
 
 ## Data
@@ -173,6 +181,7 @@ Rscript scrapper/lau_2020/01_lau_preprocesado.R > log_preprocesado.txt 2>&1
 - Lun A. *Single-cell RNA-seq analysis with scrapper*. https://bioconductor.org/books/release/scrapbook/
 - Amezquita RA et al. (2020). Orchestrating single-cell analysis with Bioconductor. *Nat Methods* 17:137–145. [doi:10.1038/s41592-019-0654-x](https://doi.org/10.1038/s41592-019-0654-x)
 - Wolf FA, Angerer P, Theis FJ (2018). SCANPY: large-scale single-cell gene expression data analysis. *Genome Biol* 19:15. [doi:10.1186/s13059-017-1382-0](https://doi.org/10.1186/s13059-017-1382-0)
+- Traag VA, Waltman L, van Eck NJ (2019). From Louvain to Leiden: guaranteeing well-connected communities. *Sci Rep* 9:5233. [doi:10.1038/s41598-019-41695-z](https://doi.org/10.1038/s41598-019-41695-z)
 - Korsunsky I et al. (2019). Fast, sensitive and accurate integration of single-cell data with Harmony. *Nat Methods* 16:1289–1296. [doi:10.1038/s41592-019-0619-0](https://doi.org/10.1038/s41592-019-0619-0)
 
 **Statistics**
@@ -182,6 +191,8 @@ Rscript scrapper/lau_2020/01_lau_preprocesado.R > log_preprocesado.txt 2>&1
 - Kubinec R (2023). Ordered beta regression: a parsimonious, well-fitting model for continuous data with lower and upper bounds. *Polit Anal* 31:519–536. [doi:10.1017/pan.2022.20](https://doi.org/10.1017/pan.2022.20)
 - Benjamini Y, Hochberg Y (1995). Controlling the false discovery rate: a practical and powerful approach to multiple testing. *J R Stat Soc B* 57:289–300. [doi:10.1111/j.2517-6161.1995.tb02031.x](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x)
 - Zimmerman KD, Espeland MA, Langefeld CD (2021). A practical solution to pseudoreplication bias in single-cell studies. *Nat Commun* 12:738. [doi:10.1038/s41467-021-21038-1](https://doi.org/10.1038/s41467-021-21038-1)
+- Westfall PH, Young SS (1993). *Resampling-based multiple testing: examples and methods for p-value adjustment*. Wiley, New York.
+- Squair JW et al. (2021). Confronting false discoveries in single-cell differential expression. *Nat Commun* 12:5692. [doi:10.1038/s41467-021-25960-2](https://doi.org/10.1038/s41467-021-25960-2)
 - Phipson B, Smyth GK (2010). Permutation p-values should never be zero. *Stat Appl Genet Mol Biol* 9:39. [doi:10.2202/1544-6115.1585](https://doi.org/10.2202/1544-6115.1585)
 - DerSimonian R, Laird N (1986). Meta-analysis in clinical trials. *Control Clin Trials* 7:177–188. [doi:10.1016/0197-2456(86)90046-2](https://doi.org/10.1016/0197-2456%2886%2990046-2)
 

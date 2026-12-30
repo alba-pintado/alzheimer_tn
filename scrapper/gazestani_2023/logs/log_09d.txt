@@ -1,0 +1,24 @@
+Permutaciones: 200 
+
+Contrastes con FDR < 0,1 en el modelo, y su p de permutación:
+# A tibble: 6 × 8
+  tipo  contraste        subpoblacion         estimate     z      fdr  p_perm
+  <chr> <chr>            <chr>                   <dbl> <dbl>    <dbl>   <dbl>
+1 Astro AbetaTau_vs_Ctrl Astrocyte_GRIA1        -0.479 -3.95 0.00046  0.00995
+2 Astro AbetaTau_vs_Ctrl Astrocyte_HGF_CHI3L1    0.276  2.35 0.0564   0.0149 
+3 Endo  Abeta_vs_Ctrl    Endothelial_GPR126      0.244  2.87 0.0458   0.0299 
+4 InN   Abeta_vs_Ctrl    LAMP5_ITGA8_PLCXD3      0.576  4.34 0.000424 0.129  
+5 Oligo Abeta_vs_Ctrl    Oligo_BACE2_L3MBTL4    -0.079 -2.61 0.0455   0.0547 
+6 OPC   Abeta_vs_Ctrl    OPC_PBX3_APOE           0.117  2.54 0.0558   0.0647 
+  p_perm_global
+          <dbl>
+1         0.711
+2         0.995
+3         0.96 
+4         0.567
+5         0.985
+6         0.99 
+
+Contrastes con p de permutación < 0,05: 14 | esperados por azar: 6.9 de 138 
+Contrastes con p global (máximo |z|) < 0,05: 0 
+Mediana del máximo |z| bajo el azar: 4.48 | percentil 95: 6.77 
