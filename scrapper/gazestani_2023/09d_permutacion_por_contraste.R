@@ -10,11 +10,11 @@
 # (Phipson y Smyth 2010, https://doi.org/10.2202/1544-6115.1585)
 # =============================================================================
 suppressPackageStartupMessages({ library(dplyr); library(readr) })
-# RUIDO_MAXI=1: usa el ruido original de Maxi en vez del propio (08a)
-maxi     <- Sys.getenv("RUIDO_MAXI") == "1"
-obs_dir  <- if (maxi) "scallop" else "scallop_propio"
-perm_dir <- if (maxi) "scallop_perm_maxi" else "scallop_perm"
-sal_dir  <- if (maxi) "permutacion_modelo_maxi" else "permutacion_modelo"
+# RUIDO_REFERENCIA=1: usa el ruido Scallop de referencia en vez del propio (08a)
+referencia     <- Sys.getenv("RUIDO_REFERENCIA") == "1"
+obs_dir  <- if (referencia) "scallop" else "scallop_propio"
+perm_dir <- if (referencia) "scallop_perm_referencia" else "scallop_perm"
+sal_dir  <- if (referencia) "permutacion_modelo_referencia" else "permutacion_modelo"
 base <- path.expand("~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH")
 obs <- read_csv(file.path(base, obs_dir, "resumen_A_subpoblaciones.csv"), show_col_types = FALSE)
 fs  <- list.files(file.path(base, perm_dir), "^resumen_A_subpoblaciones.csv$",
