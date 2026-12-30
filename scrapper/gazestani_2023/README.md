@@ -154,6 +154,19 @@ Rscript scrapper/gazestani_2023/09d_permutacion_por_contraste.R   > $L/log_09d.t
 Inputs for 04–06: the Scallop tables shared from the reference pipeline
 (`data/maxi_2026-12-16/`, not tracked).
 
+### Permutation with the original Scallop noise
+
+To check that the result does not depend on the reimplementation (08a), the permutation was repeated with the reference Scallop noise, all cell types included (ExN too):
+
+```bash
+# 200 permutations, output in results/.../scallop_perm_maxi/<seed>/
+for s in $(seq 1 200); do PERMUTAR=$s Rscript 04_gazestani_ruido_scallop.R; done
+RUIDO_MAXI=1 Rscript 09c_resumen_permutacion.R
+RUIDO_MAXI=1 Rscript 09d_permutacion_por_contraste.R
+```
+
+Without `RUIDO_MAXI`, 09c and 09d read the own noise (`scallop_propio/`, `scallop_perm/`) as before. Both noises give the same conclusion: the number of contrasts with FDR < 0.1 is what chance produces, and none survives the max-|z| correction.
+
 ## References
 
 - Gazestani V et al. (2023). Early Alzheimer's disease pathology in human cortex involves transient cell states. *Cell* 186:4438–4453. [doi:10.1016/j.cell.2023.08.005](https://doi.org/10.1016/j.cell.2023.08.005)
