@@ -72,7 +72,7 @@ outbase  <- file.path(proyecto, "results/05_ruido/Gazestani_NPH",
 # resultados van a scallop_perm/<semilla>/. Lo usa 09b_permutacion_modelo.sh.
 permutar <- Sys.getenv("PERMUTAR")
 if (nzchar(permutar)) {
-  outbase <- file.path(proyecto, "results/05_ruido/Gazestani_NPH/scallop_perm", permutar)
+  outbase <- file.path(proyecto, if (propio) "results/05_ruido/Gazestani_NPH/scallop_perm" else "results/05_ruido/Gazestani_NPH/scallop_perm_maxi", permutar)
 }
 dir.create(outbase, recursive = TRUE, showWarnings = FALSE)
 msg <- function(...) cat(format(Sys.time(), "[%H:%M:%S]"), ..., "\n")

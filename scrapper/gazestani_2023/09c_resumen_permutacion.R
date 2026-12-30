@@ -7,14 +7,19 @@
 # (Phipson y Smyth 2010, https://doi.org/10.2202/1544-6115.1585)
 # =============================================================================
 suppressPackageStartupMessages({ library(dplyr); library(readr); library(ggplot2) })
+# RUIDO_MAXI=1: usa el ruido original de Maxi en vez del propio (08a)
+maxi     <- Sys.getenv("RUIDO_MAXI") == "1"
+obs_dir  <- if (maxi) "scallop" else "scallop_propio"
+perm_dir <- if (maxi) "scallop_perm_maxi" else "scallop_perm"
+sal_dir  <- if (maxi) "permutacion_modelo_maxi" else "permutacion_modelo"
 base <- path.expand("~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH")
 cuenta <- function(f) sum(read_csv(f, show_col_types = FALSE)$fdr < 0.1, na.rm = TRUE)
-obs <- cuenta(file.path(base, "scallop_propio", "resumen_A_subpoblaciones.csv"))
-fs <- list.files(file.path(base, "scallop_perm"), "^resumen_A_subpoblaciones.csv$",
+obs <- cuenta(file.path(base, obs_dir, "resumen_A_subpoblaciones.csv"))
+fs <- list.files(file.path(base, perm_dir), "^resumen_A_subpoblaciones.csv$",
                  recursive = TRUE, full.names = TRUE)
 nulo <- vapply(fs, cuenta, numeric(1))
 p <- (1 + sum(nulo >= obs)) / (1 + length(nulo))
-sal <- file.path(base, "permutacion_modelo"); dir.create(sal, showWarnings = FALSE)
+sal <- file.path(base, sal_dir); dir.create(sal, showWarnings = FALSE)
 write_csv(data.frame(observado = obs, permutaciones = length(nulo), media_nulo = mean(nulo),
                      p95_nulo = quantile(nulo, 0.95), p = p), file.path(sal, "resumen.csv"))
 cat("Observado:", obs, "| permutaciones:", length(nulo), "| media bajo el azar:", round(mean(nulo), 2),

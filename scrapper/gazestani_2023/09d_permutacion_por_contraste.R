@@ -10,9 +10,14 @@
 # (Phipson y Smyth 2010, https://doi.org/10.2202/1544-6115.1585)
 # =============================================================================
 suppressPackageStartupMessages({ library(dplyr); library(readr) })
+# RUIDO_MAXI=1: usa el ruido original de Maxi en vez del propio (08a)
+maxi     <- Sys.getenv("RUIDO_MAXI") == "1"
+obs_dir  <- if (maxi) "scallop" else "scallop_propio"
+perm_dir <- if (maxi) "scallop_perm_maxi" else "scallop_perm"
+sal_dir  <- if (maxi) "permutacion_modelo_maxi" else "permutacion_modelo"
 base <- path.expand("~/Documentos/proyectos/alzheimer_tn/results/05_ruido/Gazestani_NPH")
-obs <- read_csv(file.path(base, "scallop_propio", "resumen_A_subpoblaciones.csv"), show_col_types = FALSE)
-fs  <- list.files(file.path(base, "scallop_perm"), "^resumen_A_subpoblaciones.csv$",
+obs <- read_csv(file.path(base, obs_dir, "resumen_A_subpoblaciones.csv"), show_col_types = FALSE)
+fs  <- list.files(file.path(base, perm_dir), "^resumen_A_subpoblaciones.csv$",
                   recursive = TRUE, full.names = TRUE)
 perm <- bind_rows(lapply(fs, function(f) read_csv(f, show_col_types = FALSE) |>
                            mutate(perm = basename(dirname(f)))))
@@ -25,7 +30,7 @@ res <- obs |> rowwise() |> mutate(
   },
   p_perm_global = (1 + sum(maxz$maxz >= abs(z))) / (1 + B)) |> ungroup() |>
   mutate(fdr_perm = p.adjust(p_perm, "BH"))
-sal <- file.path(base, "permutacion_modelo"); dir.create(sal, showWarnings = FALSE)
+sal <- file.path(base, sal_dir); dir.create(sal, showWarnings = FALSE)
 write_csv(res, file.path(sal, "p_por_contraste.csv"))
 cat("Permutaciones:", B, "\n\nContrastes con FDR < 0,1 en el modelo, y su p de permutación:\n")
 print(res |> filter(fdr < 0.1) |>
